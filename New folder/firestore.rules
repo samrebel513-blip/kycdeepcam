@@ -1,0 +1,591 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default Deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'samrebel513@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['email', 'updatedAt'])
+        && data.keys().hasOnly(['displayName', 'email', 'phoneNumber', 'photoURL', 'selectedCountryCode', 'active', 'role', 'updatedAt'])
+        && data.email is string && data.email.size() <= 120
+        && data.updatedAt is string && data.updatedAt.size() <= 64
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100))
+        && (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 30))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (!('selectedCountryCode' in data) || (data.selectedCountryCode is string && data.selectedCountryCode.size() <= 10))
+        && (!('active' in data) || data.active is bool)
+        && (!('role' in data) || (data.role is string && data.role.size() <= 40));
+    }
+
+    function isValidVerificationLog(data) {
+      return data.keys().hasAll(['userId', 'type', 'status', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'type', 'status', 'targetUrl', 'createdAt'])
+        && data.userId is string && data.userId == request.auth.uid
+        && data.type is string && data.type.size() <= 50
+        && data.status is string && data.status.size() <= 50
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && (!('targetUrl' in data) || (data.targetUrl is string && data.targetUrl.size() <= 500));
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['title', 'message', 'authorId', 'createdAt'])
+        && data.keys().hasOnly(['title', 'message', 'authorId', 'createdAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 100
+        && data.message is string && data.message.size() > 0 && data.message.size() <= 350
+        && data.authorId is string && data.authorId == request.auth.uid && data.authorId.size() <= 128
+        && data.createdAt is string && data.createdAt.size() <= 64;
+    }
+
+    function isValidSupportMessage(data) {
+      return data.keys().hasAll(['userId', 'sender', 'text', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'sender', 'senderName', 'text', 'createdAt'])
+        && data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.sender in ['user', 'admin']
+        && data.text is string && data.text.size() > 0 && data.text.size() <= 500
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && (!('senderName' in data) || (data.senderName is string && data.senderName.size() <= 100));
+    }
+
+    function isValidSystemConfig(data) {
+      return data.keys().hasAll(['liveCapture', 'cpuMonitoring', 'autoBackup', 'userRegistration', 'updatedAt'])
+        && data.keys().hasOnly(['liveCapture', 'cpuMonitoring', 'autoBackup', 'userRegistration', 'sessionTimeoutMins', 'maxConcurrentStreams', 'updatedAt'])
+        && data.liveCapture is bool
+        && data.cpuMonitoring is bool
+        && data.autoBackup is bool
+        && data.userRegistration is bool
+        && (!('sessionTimeoutMins' in data) || (data.sessionTimeoutMins is number && data.sessionTimeoutMins >= 1 && data.sessionTimeoutMins <= 1440))
+        && (!('maxConcurrentStreams' in data) || (data.maxConcurrentStreams is number && data.maxConcurrentStreams >= 1 && data.maxConcurrentStreams <= 100))
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidCryptoOrder(data) {
+      return data.keys().hasAll(['userId', 'planId', 'planName', 'amountUsd', 'currencyId', 'walletAddress', 'txid', 'deliveryContact', 'status', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'planId', 'planName', 'amountUsd', 'currencyId', 'currencyLabel', 'walletAddress', 'txid', 'deliveryContact', 'status', 'approvedAt', 'licenseKey', 'createdAt'])
+        && data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.planId is string && data.planId.size() > 0 && data.planId.size() <= 40
+        && data.planName is string && data.planName.size() > 0 && data.planName.size() <= 80
+        && data.amountUsd is number && data.amountUsd > 0
+        && data.currencyId is string && data.currencyId.size() > 0 && data.currencyId.size() <= 30
+        && data.walletAddress is string && data.walletAddress.size() > 0 && data.walletAddress.size() <= 120
+        && data.txid is string && data.txid.size() > 0 && data.txid.size() <= 180
+        && data.deliveryContact is string && data.deliveryContact.size() > 0 && data.deliveryContact.size() <= 120
+        && data.status in ['placed', 'submitted', 'verifying', 'approved', 'completed', 'declined']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && (!('currencyLabel' in data) || (data.currencyLabel is string && data.currencyLabel.size() <= 40))
+        && (!('approvedAt' in data) || (data.approvedAt is string && data.approvedAt.size() <= 64))
+        && (!('licenseKey' in data) || (data.licenseKey is string && data.licenseKey.size() <= 120));
+    }
+
+    function isValidUserPresence(data) {
+      return data.keys().hasAll(['userId', 'online', 'lastSeenAt'])
+        && data.keys().hasOnly(['userId', 'online', 'lastSeenAt'])
+        && data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.online is bool
+        && data.lastSeenAt is string && data.lastSeenAt.size() <= 64;
+    }
+
+    function isValidLicenseKey(data) {
+      return data.keys().hasAll(['keyString', 'durationId', 'durationLabel', 'status', 'createdAt'])
+        && data.keys().hasOnly(['keyString', 'durationId', 'durationLabel', 'status', 'createdAt', 'expiresAt', 'activatedByUserId'])
+        && data.keyString is string && data.keyString.size() > 0 && data.keyString.size() <= 80
+        && data.durationId in ['3_days', '7_days', '1_month', '3_months', '6_months', '1_year', 'lifetime']
+        && data.durationLabel is string && data.durationLabel.size() > 0 && data.durationLabel.size() <= 30
+        && data.status in ['active', 'expired', 'revoked']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && (!('expiresAt' in data) || (data.expiresAt is string && data.expiresAt.size() <= 64))
+        && (!('activatedByUserId' in data) || (data.activatedByUserId is string && data.activatedByUserId.size() <= 128));
+    }
+
+    function isValidFaceProfile(data) {
+      return data.keys().hasAll(['userId', 'displayName', 'email', 'descriptor', 'livenessVerified', 'status', 'enrolledAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'email', 'descriptor', 'thumbnailDataUrl', 'livenessVerified', 'livenessStepsCompleted', 'status', 'enrolledAt', 'lastUnlockedAt'])
+        && data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 120
+        && data.descriptor is string && data.descriptor.size() > 0 && data.descriptor.size() <= 1024
+        && data.livenessVerified is bool
+        && data.status in ['active', 'revoked']
+        && data.enrolledAt is string && data.enrolledAt.size() <= 64
+        && (!('thumbnailDataUrl' in data) || (data.thumbnailDataUrl is string && data.thumbnailDataUrl.size() <= 8000))
+        && (!('livenessStepsCompleted' in data) || (data.livenessStepsCompleted is number && data.livenessStepsCompleted >= 0 && data.livenessStepsCompleted <= 4))
+        && (!('lastUnlockedAt' in data) || (data.lastUnlockedAt is string && data.lastUnlockedAt.size() <= 64));
+    }
+
+    function isValidDailyVisit(data) {
+      return data.keys().hasAll(['dateKey', 'userId', 'visitorKey', 'firstVisitedAt', 'lastVisitedAt'])
+        && data.keys().hasOnly(['dateKey', 'userId', 'visitorKey', 'firstVisitedAt', 'lastVisitedAt'])
+        && data.dateKey is string && data.dateKey.size() > 0 && data.dateKey.size() <= 16
+        && data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.visitorKey is string && data.visitorKey.size() > 0 && data.visitorKey.size() <= 128
+        && data.firstVisitedAt is string && data.firstVisitedAt.size() <= 64
+        && data.lastVisitedAt is string && data.lastVisitedAt.size() <= 64;
+    }
+
+    function isValidCryptoWallets(data) {
+      return data.keys().hasAll(['btc', 'usdtErc20', 'usdtTrc20', 'sol', 'usdcSol', 'updatedAt'])
+        && data.keys().hasOnly([
+          'btc', 'usdtErc20', 'usdtTrc20', 'sol', 'usdcSol',
+          'btcQr', 'usdtErc20Qr', 'usdtTrc20Qr', 'solQr', 'usdcSolQr',
+          'updatedAt'
+        ])
+        && data.btc is string && data.btc.size() > 0 && data.btc.size() <= 160
+        && data.usdtErc20 is string && data.usdtErc20.size() > 0 && data.usdtErc20.size() <= 160
+        && data.usdtTrc20 is string && data.usdtTrc20.size() > 0 && data.usdtTrc20.size() <= 160
+        && data.sol is string && data.sol.size() > 0 && data.sol.size() <= 160
+        && data.usdcSol is string && data.usdcSol.size() > 0 && data.usdcSol.size() <= 160
+        && (!('btcQr' in data) || (data.btcQr is string && data.btcQr.size() <= 40000))
+        && (!('usdtErc20Qr' in data) || (data.usdtErc20Qr is string && data.usdtErc20Qr.size() <= 40000))
+        && (!('usdtTrc20Qr' in data) || (data.usdtTrc20Qr is string && data.usdtTrc20Qr.size() <= 40000))
+        && (!('solQr' in data) || (data.solQr is string && data.solQr.size() <= 40000))
+        && (!('usdcSolQr' in data) || (data.usdcSolQr is string && data.usdcSolQr.size() <= 40000))
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidSmsConfig(data) {
+      return data.keys().hasAll(['smsHubLocked', 'buyNumberLocked', 'rentNumberLocked', 'rechargeEnabled', 'lockedServiceIds', 'updatedAt'])
+        && data.keys().hasOnly(['smsHubLocked', 'buyNumberLocked', 'rentNumberLocked', 'rechargeEnabled', 'lockedServiceIds', 'updatedAt'])
+        && data.smsHubLocked is bool
+        && data.buyNumberLocked is bool
+        && data.rentNumberLocked is bool
+        && data.rechargeEnabled is bool
+        && data.lockedServiceIds is list
+        && data.lockedServiceIds.size() <= 30
+        && (data.lockedServiceIds.size() == 0 || data.lockedServiceIds[0] is string)
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidSmsWallet(data) {
+      return data.keys().hasAll(['userId', 'balance', 'deposited', 'ordersCount', 'isLocked', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'displayName', 'balance', 'deposited', 'ordersCount', 'isLocked', 'handle', 'apiKey', 'autoCopyOtp', 'updatedAt'])
+        && data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.balance is number && data.balance >= 0 && data.balance <= 100000
+        && data.deposited is number && data.deposited >= 0 && data.deposited <= 1000000
+        && data.ordersCount is number && data.ordersCount >= 0
+        && data.isLocked is bool
+        && data.updatedAt is string && data.updatedAt.size() <= 64
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100))
+        && (!('handle' in data) || (data.handle is string && data.handle.size() <= 80))
+        && (!('apiKey' in data) || (data.apiKey is string && data.apiKey.size() <= 80))
+        && (!('autoCopyOtp' in data) || data.autoCopyOtp is bool);
+    }
+
+    function isValidSmsRechargeRequest(data) {
+      return data.keys().hasAll(['userId', 'userName', 'userEmail', 'amountUsd', 'method', 'txid', 'status', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'userName', 'userEmail', 'amountUsd', 'method', 'txid', 'deliveryContact', 'status', 'createdAt', 'resolvedAt', 'adminNote', 'activationCode'])
+        && data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.userName is string && data.userName.size() > 0 && data.userName.size() <= 100
+        && data.userEmail is string && data.userEmail.size() > 0 && data.userEmail.size() <= 120
+        && data.amountUsd is number && data.amountUsd > 0 && data.amountUsd <= 50000
+        && data.method is string && data.method.size() > 0 && data.method.size() <= 60
+        && data.txid is string && data.txid.size() > 0 && data.txid.size() <= 180
+        && (!('deliveryContact' in data) || (data.deliveryContact is string && data.deliveryContact.size() <= 120))
+        && data.status in ['pending', 'approved', 'declined']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && (!('resolvedAt' in data) || (data.resolvedAt is string && data.resolvedAt.size() <= 64))
+        && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 200))
+        && (!('activationCode' in data) || (data.activationCode is string && data.activationCode.size() <= 80));
+    }
+
+    function isValidSmsNumberOrder(data) {
+      return data.keys().hasAll(['userId', 'userName', 'userEmail', 'serviceId', 'serviceName', 'countryCode', 'countryName', 'countryFlag', 'pool', 'price', 'status', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'userName', 'userEmail', 'serviceId', 'serviceName', 'countryCode', 'countryName', 'countryFlag', 'pool', 'price', 'status', 'phoneNumber', 'otpCode', 'smsBody', 'hiddenByUser', 'createdAt', 'resolvedAt', 'adminNote'])
+        && data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.userName is string && data.userName.size() > 0 && data.userName.size() <= 100
+        && data.userEmail is string && data.userEmail.size() > 0 && data.userEmail.size() <= 120
+        && data.serviceId is string && data.serviceId.size() > 0 && data.serviceId.size() <= 40
+        && data.serviceName is string && data.serviceName.size() > 0 && data.serviceName.size() <= 80
+        && data.countryCode is string && data.countryCode.size() > 0 && data.countryCode.size() <= 10
+        && data.countryName is string && data.countryName.size() > 0 && data.countryName.size() <= 60
+        && data.countryFlag is string && data.countryFlag.size() > 0 && data.countryFlag.size() <= 16
+        && data.pool in ['high', 'balanced', 'budget']
+        && data.price is number && data.price > 0 && data.price <= 5000
+        && data.status in ['pending', 'approved', 'declined', 'completed', 'cancelled']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 40))
+        && (!('otpCode' in data) || (data.otpCode is string && data.otpCode.size() <= 40))
+        && (!('smsBody' in data) || (data.smsBody is string && data.smsBody.size() <= 300))
+        && (!('hiddenByUser' in data) || data.hiddenByUser is bool)
+        && (!('resolvedAt' in data) || (data.resolvedAt is string && data.resolvedAt.size() <= 64))
+        && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 200));
+    }
+
+    function isValidGtwOrder(data) {
+      return data.keys().hasAll(['userId', 'orderKind', 'title', 'qty', 'total', 'method', 'txHash', 'buyer', 'status', 'date'])
+        && data.keys().hasOnly(['userId', 'orderKind', 'title', 'qty', 'total', 'method', 'txHash', 'buyer', 'status', 'activationCode', 'deliveredCredentials', 'date', 'resolvedAt'])
+        && data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128
+        && data.orderKind in ['account', 'subscription']
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+        && data.qty is number && data.qty >= 1 && data.qty <= 10000
+        && data.total is number && data.total > 0 && data.total <= 100000
+        && data.method is string && data.method.size() > 0 && data.method.size() <= 80
+        && data.txHash is string && data.txHash.size() > 0 && data.txHash.size() <= 180
+        && data.buyer is string && data.buyer.size() > 0 && data.buyer.size() <= 120
+        && data.status in ['Pending Verification', 'Delivered', 'Active', 'Declined']
+        && data.date is string && data.date.size() <= 64
+        && (!('activationCode' in data) || (data.activationCode is string && data.activationCode.size() <= 80))
+        && (!('deliveredCredentials' in data) || (data.deliveredCredentials is string && data.deliveredCredentials.size() <= 2500))
+        && (!('resolvedAt' in data) || (data.resolvedAt is string && data.resolvedAt.size() <= 64));
+    }
+
+    // 2. Admin Registry (read-only by owner)
+    match /admins/{adminId} {
+      allow get: if isOwner(adminId) && isValidId(adminId);
+      allow create, update, delete: if false;
+    }
+
+    // 3. User Profiles
+    match /users/{userId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if isAdmin() && resource.data.email is string;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(request.resource.data)
+        && !('active' in request.resource.data)
+        && !('role' in request.resource.data);
+      allow update: if isValidId(userId)
+        && isValidUserProfile(request.resource.data)
+        && (
+          (
+            isOwner(userId)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'email', 'phoneNumber', 'photoURL', 'selectedCountryCode', 'updatedAt'])
+          )
+          || (
+            isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'role', 'updatedAt'])
+          )
+        );
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // 4. KYC Verification & Live Cam Session Logs
+    match /verificationLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(logId) && isValidVerificationLog(request.resource.data);
+      allow update: if isSignedIn()
+        && isValidId(logId)
+        && resource.data.userId == request.auth.uid
+        && isValidVerificationLog(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'targetUrl', 'type']);
+      allow delete: if isSignedIn() && isValidId(logId) && resource.data.userId == request.auth.uid;
+    }
+
+    // 5. Real-time Admin Announcements
+    match /announcements/{announcementId} {
+      allow get: if isSignedIn() && isValidId(announcementId);
+      allow list: if isSignedIn() && resource.data.title is string;
+      allow create: if isAdmin() && isValidId(announcementId) && isValidAnnouncement(request.resource.data);
+      allow update: if isAdmin()
+        && isValidId(announcementId)
+        && isValidAnnouncement(request.resource.data)
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'message']);
+      allow delete: if isAdmin() && isValidId(announcementId);
+    }
+
+    // 6. Real-time Live Support Chat Messages
+    match /supportMessages/{messageId} {
+      allow get: if isSignedIn() && isValidId(messageId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(messageId)
+        && isValidSupportMessage(request.resource.data)
+        && (
+          (request.resource.data.sender == 'user' && request.resource.data.userId == request.auth.uid)
+          || (request.resource.data.sender == 'admin' && isAdmin())
+        );
+      allow update: if isAdmin()
+        && isValidId(messageId)
+        && isValidSupportMessage(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text']);
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    // 7. Real-time System Control Config
+    match /systemConfig/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow create, update: if isAdmin()
+        && isValidId(configId)
+        && isValidSystemConfig(request.resource.data);
+      allow delete: if false;
+    }
+
+    // 8. Real-time Crypto Payment Orders
+    match /cryptoOrders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(orderId)
+        && isValidCryptoOrder(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status in ['submitted', 'verifying']
+        && !('approvedAt' in request.resource.data)
+        && !('licenseKey' in request.resource.data);
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidCryptoOrder(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedAt', 'licenseKey']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // 9. Real-Time User Presence Heartbeat
+    match /userPresence/{presenceId} {
+      allow get: if isSignedIn() && isValidId(presenceId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(presenceId)
+        && isValidUserPresence(request.resource.data)
+        && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn()
+        && isValidId(presenceId)
+        && resource.data.userId == request.auth.uid
+        && isValidUserPresence(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['online', 'lastSeenAt']);
+      allow delete: if isSignedIn() && isValidId(presenceId) && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // 10. Software Activation License Keys
+    match /licenseKeys/{keyId} {
+      allow get: if isSignedIn() && isValidId(keyId);
+      allow list: if isAdmin() && resource.data.keyString is string;
+      allow create: if isAdmin()
+        && isValidId(keyId)
+        && isValidLicenseKey(request.resource.data);
+      allow update: if isSignedIn()
+        && isValidId(keyId)
+        && isValidLicenseKey(request.resource.data)
+        && (
+          isAdmin()
+          || (
+            resource.data.status == 'active'
+            && !('activatedByUserId' in resource.data)
+            && request.resource.data.activatedByUserId == request.auth.uid
+            && request.resource.data.keyString == resource.data.keyString
+            && request.resource.data.durationId == resource.data.durationId
+            && request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activatedByUserId'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(keyId);
+    }
+
+    // 11. Verified Face ID Security Profiles
+    match /faceProfiles/{faceId} {
+      allow get: if isSignedIn() && isValidId(faceId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(faceId)
+        && isValidFaceProfile(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.livenessVerified == true;
+      allow update: if isSignedIn()
+        && isValidId(faceId)
+        && (resource.data.userId == request.auth.uid || isAdmin())
+        && isValidFaceProfile(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.enrolledAt == resource.data.enrolledAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'lastUnlockedAt', 'descriptor', 'thumbnailDataUrl', 'livenessVerified', 'livenessStepsCompleted']);
+      allow delete: if isSignedIn() && isValidId(faceId) && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    // 12. Real-Time Daily Website Visitors
+    match /dailyVisits/{visitId} {
+      allow get: if isSignedIn() && isValidId(visitId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(visitId)
+        && isValidDailyVisit(request.resource.data)
+        && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn()
+        && isValidId(visitId)
+        && resource.data.userId == request.auth.uid
+        && isValidDailyVisit(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.dateKey == resource.data.dateKey
+        && request.resource.data.firstVisitedAt == resource.data.firstVisitedAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastVisitedAt', 'visitorKey']);
+      allow delete: if isAdmin() && isValidId(visitId);
+    }
+
+    // 13. Real-Time Subscription Crypto Wallets Config
+    match /cryptoWallets/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow create, update: if isAdmin()
+        && isValidId(configId)
+        && isValidCryptoWallets(request.resource.data);
+      allow delete: if false;
+    }
+
+    // 14. Admin-Controlled Global SMS Locks & Service Access Config
+    match /smsConfig/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow create, update: if isAdmin()
+        && isValidId(configId)
+        && isValidSmsConfig(request.resource.data);
+      allow delete: if false;
+    }
+
+    // 15. Per-User SMS Wallets (Admin-only balance recharge, deposit updates & locks)
+    match /smsWallets/{walletId} {
+      allow get: if isValidId(walletId) && (isOwner(walletId) || isAdmin());
+      allow list: if isAdmin() && resource.data.userId is string;
+      allow create: if isValidId(walletId)
+        && isValidSmsWallet(request.resource.data)
+        && (
+          isAdmin()
+          || (
+            isOwner(walletId)
+            && request.resource.data.userId == request.auth.uid
+            && request.resource.data.balance <= 1.55
+            && request.resource.data.deposited <= 120.0
+            && request.resource.data.isLocked == false
+          )
+        );
+      allow update: if isValidId(walletId)
+        && isValidSmsWallet(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && (
+          isAdmin()
+          || (
+            isOwner(walletId)
+            && request.resource.data.isLocked == resource.data.isLocked
+            && request.resource.data.deposited == resource.data.deposited
+            && request.resource.data.balance <= resource.data.balance
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance', 'ordersCount', 'handle', 'apiKey', 'autoCopyOtp', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(walletId);
+    }
+
+    // 16. SMS Recharge Requests (Users submit pending, Admin approves/declines)
+    match /smsRechargeRequests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(requestId)
+        && isValidSmsRechargeRequest(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && !('resolvedAt' in request.resource.data)
+        && !('adminNote' in request.resource.data);
+      allow update: if isAdmin()
+        && isValidId(requestId)
+        && isValidSmsRechargeRequest(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'resolvedAt', 'adminNote', 'activationCode']);
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // 17. SMS Number Orders (Users submit pending/instant orders & hide own history; Admin approves, declines & clears)
+    match /smsNumberOrders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(orderId)
+        && isValidSmsNumberOrder(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        && !('resolvedAt' in request.resource.data)
+        && !('adminNote' in request.resource.data)
+        && !('hiddenByUser' in request.resource.data)
+        && (
+          (
+            request.resource.data.status == 'pending'
+            && !('phoneNumber' in request.resource.data)
+            && !('otpCode' in request.resource.data)
+            && !('smsBody' in request.resource.data)
+          )
+          || (
+            request.resource.data.status == 'completed'
+            && ('phoneNumber' in request.resource.data)
+            && (
+              !exists(/databases/$(database)/documents/smsConfig/global)
+              || (
+                !get(/databases/$(database)/documents/smsConfig/global).data.smsHubLocked
+                && !get(/databases/$(database)/documents/smsConfig/global).data.buyNumberLocked
+                && !(request.resource.data.serviceId in get(/databases/$(database)/documents/smsConfig/global).data.lockedServiceIds)
+              )
+            )
+          )
+        );
+      allow update: if isSignedIn()
+        && isValidId(orderId)
+        && isValidSmsNumberOrder(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          (
+            isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'phoneNumber', 'otpCode', 'smsBody', 'resolvedAt', 'adminNote'])
+          )
+          || (
+            resource.data.userId == request.auth.uid
+            && resource.data.status == 'completed'
+            && request.resource.data.status in ['completed', 'cancelled']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'otpCode', 'smsBody'])
+          )
+          || (
+            resource.data.userId == request.auth.uid
+            && resource.data.status != 'pending'
+            && request.resource.data.hiddenByUser == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hiddenByUser'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // 18. Gmail Store Account & Unlimited Pass Orders
+    match /gtwOrders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn()
+        && isValidId(orderId)
+        && isValidGtwOrder(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'Pending Verification'
+        && !('activationCode' in request.resource.data)
+        && !('deliveredCredentials' in request.resource.data)
+        && !('resolvedAt' in request.resource.data);
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidGtwOrder(request.resource.data)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'activationCode', 'deliveredCredentials', 'resolvedAt']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+  }
+}

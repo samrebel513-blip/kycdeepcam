@@ -1,0 +1,881 @@
+{
+  "entities": {
+    "userProfile": {
+      "title": "User Profile",
+      "description": "Authenticated user profile and app preferences in KYC DEEP CAM",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "User's display name"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "User's verified email address or phone identifier"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "User's verified E.164 phone number"
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "User's avatar photo URL"
+        },
+        "selectedCountryCode": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "Country code chosen for KYC operations"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the user account is active or suspended by administrator"
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "User subscription/access role label managed by administrator"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when profile was last saved"
+        }
+      },
+      "required": ["email", "updatedAt"]
+    },
+    "verificationLog": {
+      "title": "Verification Log",
+      "description": "Audit records of identity verification and live stream sessions",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Owner user UID"
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Log entry type: identity_verification or live_cam"
+        },
+        "status": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Current status: completed, saved, connected"
+        },
+        "targetUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Target URL if session is live cam"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["userId", "type", "status", "createdAt"]
+    },
+    "announcement": {
+      "title": "Admin Announcement",
+      "description": "Real-time announcements published by administrator to all operators",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Announcement headline"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 350,
+          "description": "Announcement message body"
+        },
+        "authorId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Admin UID who posted the announcement"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["title", "message", "authorId", "createdAt"]
+    },
+    "supportMessage": {
+      "title": "Live Support Message",
+      "description": "Real-time support chat messages between operators and administrators",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Operator user UID owning the support thread"
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "maxLength": 20,
+          "description": "Message sender role"
+        },
+        "senderName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Sender display name"
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Support chat message text"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["userId", "sender", "text", "createdAt"]
+    },
+    "systemConfig": {
+      "title": "System Control Config",
+      "description": "Real-time platform control switches and session parameters managed from Admin Panel",
+      "type": "object",
+      "properties": {
+        "liveCapture": {
+          "type": "boolean",
+          "description": "Enable or disable Live Cam capture"
+        },
+        "cpuMonitoring": {
+          "type": "boolean",
+          "description": "Enable or disable live CPU thread monitoring"
+        },
+        "autoBackup": {
+          "type": "boolean",
+          "description": "Enable or disable automatic backups"
+        },
+        "userRegistration": {
+          "type": "boolean",
+          "description": "Allow or restrict new user registrations"
+        },
+        "sessionTimeoutMins": {
+          "type": "number",
+          "description": "Configured operator session timeout in minutes"
+        },
+        "maxConcurrentStreams": {
+          "type": "number",
+          "description": "Maximum concurrent connected devices limit"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp"
+        }
+      },
+      "required": ["liveCapture", "cpuMonitoring", "autoBackup", "userRegistration", "updatedAt"]
+    },
+    "cryptoOrder": {
+      "title": "Crypto Subscription Order",
+      "description": "Real-time cryptocurrency subscription purchase and delivery status",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Ordering operator UID"
+        },
+        "planId": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Selected subscription plan ID"
+        },
+        "planName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Display name of selected plan"
+        },
+        "amountUsd": {
+          "type": "number",
+          "description": "Order total in USD"
+        },
+        "currencyId": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Selected cryptocurrency ID"
+        },
+        "currencyLabel": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Currency and network display label"
+        },
+        "walletAddress": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Deposit wallet address used"
+        },
+        "txid": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Submitted blockchain transaction ID"
+        },
+        "deliveryContact": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Telegram handle or email for delivery"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["placed", "submitted", "verifying", "approved", "completed", "declined"],
+          "maxLength": 20,
+          "description": "Current order verification step"
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "ISO timestamp when admin approved order to start the 3-minute license wait"
+        },
+        "licenseKey": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Manually created license key delivered after admin approval"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Order creation timestamp"
+        }
+      },
+      "required": ["userId", "planId", "planName", "amountUsd", "currencyId", "walletAddress", "txid", "deliveryContact", "status", "createdAt"]
+    },
+    "userPresence": {
+      "title": "User Real-Time Presence",
+      "description": "Real-time online session heartbeat for live user count in Admin Dashboard",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Authenticated user UID owning this presence record"
+        },
+        "online": {
+          "type": "boolean",
+          "description": "Whether the operator session is currently online"
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of latest presence heartbeat"
+        }
+      },
+      "required": ["userId", "online", "lastSeenAt"]
+    },
+    "licenseKey": {
+      "title": "Software Activation License Key",
+      "description": "Timed software activation license keys generated by admin for user subscriptions",
+      "type": "object",
+      "properties": {
+        "keyString": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Unique software activation license key string"
+        },
+        "durationId": {
+          "type": "string",
+          "enum": ["3_days", "7_days", "1_month", "3_months", "6_months", "1_year", "lifetime"],
+          "maxLength": 20,
+          "description": "License validity duration identifier"
+        },
+        "durationLabel": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Human-readable duration badge label"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "expired", "revoked"],
+          "maxLength": 20,
+          "description": "Current license activation status"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO creation timestamp"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO expiration timestamp (empty string for lifetime)"
+        },
+        "activatedByUserId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional UID of the user who redeemed the key"
+        }
+      },
+      "required": ["keyString", "durationId", "durationLabel", "status", "createdAt"]
+    },
+    "faceProfile": {
+      "title": "Face ID Biometric Security Profile",
+      "description": "4-step liveness verified Face ID profile stored for operator auto-unlock and Admin Security management",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Owner UID"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Operator display name"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Operator email or account ID"
+        },
+        "descriptor": {
+          "type": "string",
+          "maxLength": 1024,
+          "description": "Compact serialized grayscale facial signature descriptor"
+        },
+        "thumbnailDataUrl": {
+          "type": "string",
+          "maxLength": 8000,
+          "description": "Small verified face thumbnail preview for Admin Security Vault"
+        },
+        "livenessVerified": {
+          "type": "boolean",
+          "description": "Whether 4-step liveness check passed"
+        },
+        "livenessStepsCompleted": {
+          "type": "number",
+          "description": "Number of completed liveness verification steps"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "revoked"],
+          "maxLength": 20,
+          "description": "Face ID activation status"
+        },
+        "enrolledAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "ISO timestamp when Face ID was enrolled"
+        },
+        "lastUnlockedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "ISO timestamp of most recent Face ID auto-unlock"
+        }
+      },
+      "required": ["userId", "displayName", "email", "descriptor", "livenessVerified", "status", "enrolledAt"]
+    },
+    "dailyVisit": {
+      "title": "Daily Website Visitor Record",
+      "description": "Real-time daily unique website visitor tracking record for Admin Dashboard",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Calendar date key YYYY-MM-DD"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Authenticated user UID"
+        },
+        "visitorKey": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Unique visitor identifier"
+        },
+        "firstVisitedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "ISO timestamp of first visit on this date"
+        },
+        "lastVisitedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "ISO timestamp of latest activity on this date"
+        }
+      },
+      "required": ["dateKey", "userId", "visitorKey", "firstVisitedAt", "lastVisitedAt"]
+    },
+    "cryptoWalletConfig": {
+      "title": "Subscription Crypto Wallets Config",
+      "description": "Real-time deposit wallet addresses managed by Admin for subscription payments",
+      "type": "object",
+      "properties": {
+        "btc": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Bitcoin deposit wallet address"
+        },
+        "usdtErc20": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "USDT ERC20 deposit wallet address"
+        },
+        "usdtTrc20": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "USDT TRC20 deposit wallet address"
+        },
+        "sol": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Solana deposit wallet address"
+        },
+        "usdcSol": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "USDC Solana deposit wallet address"
+        },
+        "btcQr": {
+          "type": "string",
+          "maxLength": 40000,
+          "description": "Optional custom QR scanner data URL for Bitcoin wallet"
+        },
+        "usdtErc20Qr": {
+          "type": "string",
+          "maxLength": 40000,
+          "description": "Optional custom QR scanner data URL for USDT ERC20 wallet"
+        },
+        "usdtTrc20Qr": {
+          "type": "string",
+          "maxLength": 40000,
+          "description": "Optional custom QR scanner data URL for USDT TRC20 wallet"
+        },
+        "solQr": {
+          "type": "string",
+          "maxLength": 40000,
+          "description": "Optional custom QR scanner data URL for Solana wallet"
+        },
+        "usdcSolQr": {
+          "type": "string",
+          "maxLength": 40000,
+          "description": "Optional custom QR scanner data URL for USDC Solana wallet"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "ISO timestamp when wallets were last updated"
+        }
+      },
+      "required": ["btc", "usdtErc20", "usdtTrc20", "sol", "usdcSol", "updatedAt"]
+    },
+    "smsConfig": {
+      "title": "SMS Hub Admin Lock Config",
+      "description": "Global SMS service locks and feature switches controlled strictly by Administrator",
+      "type": "object",
+      "properties": {
+        "smsHubLocked": {
+          "type": "boolean",
+          "description": "Master lock state for entire SMS Hub"
+        },
+        "buyNumberLocked": {
+          "type": "boolean",
+          "description": "Lock state for virtual number purchasing"
+        },
+        "rentNumberLocked": {
+          "type": "boolean",
+          "description": "Lock state for dedicated SIM rentals"
+        },
+        "rechargeEnabled": {
+          "type": "boolean",
+          "description": "Whether regular users may submit recharge requests"
+        },
+        "lockedServiceIds": {
+          "type": "array",
+          "description": "Bounded list of individually locked SMS service IDs"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "ISO timestamp of last admin update"
+        }
+      },
+      "required": ["smsHubLocked", "buyNumberLocked", "rentNumberLocked", "rechargeEnabled", "lockedServiceIds", "updatedAt"]
+    },
+    "smsWallet": {
+      "title": "User SMS Wallet & Access State",
+      "description": "Per-user SMS balance, deposited total, and admin lock status; only Admins may recharge or unlock",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Owner user UID"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Operator display name"
+        },
+        "balance": {
+          "type": "number",
+          "description": "Available SMS balance in USD"
+        },
+        "deposited": {
+          "type": "number",
+          "description": "Lifetime deposited amount in USD (admin controlled)"
+        },
+        "ordersCount": {
+          "type": "number",
+          "description": "Total completed SMS/SIM orders"
+        },
+        "isLocked": {
+          "type": "boolean",
+          "description": "Whether user's SMS Hub access is locked by Admin"
+        },
+        "handle": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "SMS Hub display handle"
+        },
+        "apiKey": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "User REST API token"
+        },
+        "autoCopyOtp": {
+          "type": "boolean",
+          "description": "Auto-copy incoming OTP preference"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "ISO timestamp of last update"
+        }
+      },
+      "required": ["userId", "balance", "deposited", "ordersCount", "isLocked", "updatedAt"]
+    },
+    "smsRechargeRequest": {
+      "title": "SMS Balance Recharge Request",
+      "description": "User top-up request requiring Admin approval before balance credit",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Submitting operator UID"
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Submitting operator display name"
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Submitting operator email"
+        },
+        "amountUsd": {
+          "type": "number",
+          "description": "Requested recharge USD amount"
+        },
+        "method": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Selected crypto deposit method"
+        },
+        "txid": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Blockchain TXID or payment reference"
+        },
+        "deliveryContact": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional Telegram handle or email provided by operator"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "declined"],
+          "maxLength": 20,
+          "description": "Approval state managed by Admin"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Request submission ISO timestamp"
+        },
+        "resolvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Resolution ISO timestamp"
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional note from Admin"
+        },
+        "activationCode": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Activation or voucher code issued by Admin upon payment approval"
+        }
+      },
+      "required": ["userId", "userName", "userEmail", "amountUsd", "method", "txid", "status", "createdAt"]
+    },
+    "smsNumberOrder": {
+      "title": "SMS Virtual Number Order",
+      "description": "User virtual SMS number purchase order queued for Admin approval and OTP delivery",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Ordering operator UID"
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Ordering operator display name"
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Ordering operator email"
+        },
+        "serviceId": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Target SMS service identifier"
+        },
+        "serviceName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Target SMS service display name"
+        },
+        "countryCode": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "ISO country code"
+        },
+        "countryName": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Country name"
+        },
+        "countryFlag": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Country flag emoji"
+        },
+        "pool": {
+          "type": "string",
+          "enum": ["high", "balanced", "budget"],
+          "maxLength": 20,
+          "description": "SIM pool quality tier"
+        },
+        "price": {
+          "type": "number",
+          "description": "Order price in USD"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "declined", "completed", "cancelled"],
+          "maxLength": 20,
+          "description": "Order approval, delivery, or instant completion state"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Delivered virtual phone number"
+        },
+        "otpCode": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Delivered SMS OTP code"
+        },
+        "smsBody": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Delivered SMS body text"
+        },
+        "hiddenByUser": {
+          "type": "boolean",
+          "description": "Whether the user deleted or cleared this record from their personal order history"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Order creation ISO timestamp"
+        },
+        "resolvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Admin approval or decline ISO timestamp"
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional note from Admin"
+        }
+      },
+      "required": ["userId", "userName", "userEmail", "serviceId", "serviceName", "countryCode", "countryName", "countryFlag", "pool", "price", "status", "createdAt"]
+    },
+    "gtwOrder": {
+      "title": "Gmail Trade World Payment Order",
+      "description": "Gmail marketplace account pack or unlimited pass payment order synced between user and Admin Panel",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Ordering operator UID"
+        },
+        "orderKind": {
+          "type": "string",
+          "enum": ["account", "subscription"],
+          "maxLength": 20,
+          "description": "Whether the order is a Gmail account pack or an Unlimited Pass subscription"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Listing title or unlimited pass package name"
+        },
+        "qty": {
+          "type": "number",
+          "description": "Quantity of accounts or 1 for subscription pass"
+        },
+        "total": {
+          "type": "number",
+          "description": "Order total USD amount"
+        },
+        "method": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Crypto payment method label"
+        },
+        "txHash": {
+          "type": "string",
+          "maxLength": 180,
+          "description": "Submitted blockchain TXID / hash"
+        },
+        "buyer": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Buyer contact handle or email"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Verification", "Delivered", "Active", "Declined"],
+          "maxLength": 30,
+          "description": "Real-time payment verification and delivery status"
+        },
+        "activationCode": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Activation code issued by Admin upon approval"
+        },
+        "deliveredCredentials": {
+          "type": "string",
+          "maxLength": 2500,
+          "description": "Delivered Gmail account credentials for account orders"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Order creation ISO timestamp"
+        },
+        "resolvedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Admin approval or rejection ISO timestamp"
+        }
+      },
+      "required": ["userId", "orderKind", "title", "qty", "total", "method", "txHash", "buyer", "status", "date"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "userProfile",
+      "description": "User profile settings keyed by user UID"
+    },
+    "/verificationLogs/{logId}": {
+      "schema": "verificationLog",
+      "description": "User KYC verification and session audit logs"
+    },
+    "/announcements/{announcementId}": {
+      "schema": "announcement",
+      "description": "Global admin announcements broadcast in real time"
+    },
+    "/supportMessages/{messageId}": {
+      "schema": "supportMessage",
+      "description": "Real-time live support chat messages"
+    },
+    "/systemConfig/{configId}": {
+      "schema": "systemConfig",
+      "description": "Real-time system control toggle states"
+    },
+    "/cryptoOrders/{orderId}": {
+      "schema": "cryptoOrder",
+      "description": "Real-time crypto payment submissions and delivery state"
+    },
+    "/userPresence/{presenceId}": {
+      "schema": "userPresence",
+      "description": "Real-time active user presence heartbeat records"
+    },
+    "/licenseKeys/{keyId}": {
+      "schema": "licenseKey",
+      "description": "Software activation license keys managed in Admin Panel"
+    },
+    "/faceProfiles/{faceId}": {
+      "schema": "faceProfile",
+      "description": "Verified Face ID biometric profiles protected and viewable in Admin Security"
+    },
+    "/dailyVisits/{visitId}": {
+      "schema": "dailyVisit",
+      "description": "Real-time daily website visitor records streamed to Admin Dashboard"
+    },
+    "/cryptoWallets/{configId}": {
+      "schema": "cryptoWalletConfig",
+      "description": "Real-time crypto payment wallet addresses managed from Admin Panel"
+    },
+    "/smsConfig/{configId}": {
+      "schema": "smsConfig",
+      "description": "Global SMS service locks and feature controls managed strictly by Admin"
+    },
+    "/smsWallets/{walletId}": {
+      "schema": "smsWallet",
+      "description": "Per-user SMS balances and access lock status; admin-only recharges and unlocks"
+    },
+    "/smsRechargeRequests/{requestId}": {
+      "schema": "smsRechargeRequest",
+      "description": "User balance top-up requests pending Admin review and credit"
+    },
+    "/smsNumberOrders/{orderId}": {
+      "schema": "smsNumberOrder",
+      "description": "User virtual number orders routed to Admin Panel for approval and delivery"
+    },
+    "/gtwOrders/{orderId}": {
+      "schema": "gtwOrder",
+      "description": "Gmail Store account packs and unlimited pass crypto payment orders"
+    }
+  }
+}

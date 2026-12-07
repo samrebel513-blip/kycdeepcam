@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gmail Trade World — The Trusted Global Gmail Marketplace</title>
+  <meta name="description" content="Global marketplace for verified Gmail accounts across all categories with instant crypto checkout, unlimited passes, and escrow protection." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #0b111b;
+      color: #f1f5f9;
+    }
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes orbitCw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes orbitCcw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes floatSlow { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+    @keyframes laserSweep { 0%,100% { top: 12%; } 50% { top: 84%; } }
+    .orbit-cw { transform-origin: 110px 110px; animation: orbitCw 18s linear infinite; }
+    .orbit-ccw { transform-origin: 110px 110px; animation: orbitCcw 13s linear infinite; }
+    .gmail-float { animation: floatSlow 3.6s ease-in-out infinite; }
+    .face-laser {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #22d3ee, #34d399, transparent);
+      box-shadow: 0 0 12px #22d3ee;
+      animation: laserSweep 1.8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b111b] text-slate-100 antialiased selection:bg-cyan-500/30">
+  <!-- HEADER / NAVBAR -->
+  <header class="sticky top-0 z-40 bg-[#0e1624]/95 backdrop-blur-md border-b border-[#1d2b40]">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 h-[64px] flex items-center justify-between gap-4">
+      <button id="brand-trigger" type="button" onclick="handleBrandTap()" class="flex items-center gap-2.5 text-left shrink-0 group cursor-pointer focus:outline-none select-none">
+        <div class="w-9 h-9 rounded-lg bg-[#152236] border border-[#263954] flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 36 36" class="w-7 h-7" aria-hidden="true">
+            <circle cx="17" cy="17" r="10.5" fill="#183252" stroke="#38bdf8" stroke-width="1.4" />
+            <ellipse cx="17" cy="17" rx="5" ry="10.5" fill="none" stroke="#38bdf8" stroke-width="1.1" />
+            <line x1="6.5" y1="17" x2="27.5" y2="17" stroke="#38bdf8" stroke-width="1.1" />
+            <rect x="13" y="15" width="14" height="10" rx="2" fill="#f8fafc" stroke="#0f172a" stroke-width="1" />
+            <path d="M13 16.2l7 4.8 7-4.8" fill="none" stroke="#eba01c" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div id="nav-brand-title" class="text-[14px] font-bold tracking-tight text-white whitespace-nowrap group-hover:text-cyan-200 transition-colors">GMAIL TRADE WORLD</div>
+          <div id="nav-brand-sub" class="text-[10px] text-slate-400 whitespace-nowrap">Verified Global Gmail Marketplace</div>
+        </div>
+      </button>
+
+      <nav id="desktop-nav" class="hidden xl:flex items-center gap-5"></nav>
+
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button id="cart-btn" type="button" onclick="openCartModal()" class="hidden items-center gap-1.5 bg-[#162234] hover:bg-[#1b2a40] border border-cyan-500/40 rounded-md px-2.5 py-1.5 text-xs text-cyan-300 cursor-pointer">
+          <span>Cart</span>
+          <span id="cart-count-badge" class="font-bold font-mono-tabular">0</span>
+        </button>
+
+        <button id="auth-nav-btn" type="button" onclick="navigate('login')" class="bg-[#17263c] hover:bg-[#1f3350] border border-[#2c4362] text-cyan-200 font-semibold text-[12px] px-3 py-1.5 rounded-md whitespace-nowrap cursor-pointer">
+          Sign Up / Sign In
+        </button>
+
+        <button type="button" onclick="navigate('sell')" class="hidden sm:inline-flex bg-[#eba01c] hover:bg-[#f5ad2b] text-[#0c131f] font-bold text-[12px] px-3.5 py-2 rounded-md whitespace-nowrap cursor-pointer">
+          Sell Your Accounts
+        </button>
+
+        <button type="button" onclick="toggleMobileMenu()" class="xl:hidden p-2 rounded-md text-slate-300 hover:text-white hover:bg-[#162234] cursor-pointer" aria-label="Menu">
+          ☰
+        </button>
+      </div>
+    </div>
+    <div id="mobile-nav" class="hidden xl:hidden border-t border-[#1d2b40] bg-[#101928] px-4 py-3 flex flex-wrap gap-2"></div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main id="app-root" class="flex-1 flex flex-col"></main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-[#192639] bg-[#0a1019] py-5 px-4 sm:px-6 text-xs text-slate-400">
+    <div class="max-w-[1320px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div>&copy; <span id="footer-year"></span> <span id="footer-brand">GMAIL TRADE WORLD</span> &bull; Verified Global Gmail Marketplace</div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a id="footer-tg" href="https://t.me/GmailGlobal1" target="_blank" rel="noopener noreferrer" class="text-cyan-300 hover:text-cyan-200 font-semibold">Telegram Support</a>
+        <button type="button" onclick="navigate('pricing')" class="hover:text-white cursor-pointer">Unlimited Plans</button>
+        <button type="button" onclick="navigate('verification')" class="hover:text-white cursor-pointer">Escrow &amp; Trust</button>
+        <button type="button" onclick="navigate('support')" class="hover:text-white cursor-pointer">Support Desk</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL BACKDROP -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"></div>
+
+  <!-- TOAST -->
+  <div id="toast-box" class="hidden fixed bottom-5 right-5 z-[60] bg-[#152438] border border-cyan-400/50 text-cyan-100 text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl max-w-sm"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'gtw_singlefile_state_v1';
+      const ADMIN_SHA256 = '2078ce2efc2b319916d973854ac0d0519aea475f3ce0aa3602671afe05a0a164';
+      const MIN_ORDER_QTY = 5;
+      const MIN_UNIT_RATE = 4.55;
+
+      const DEFAULT_STATE = {
+        siteSettings: {
+          brandTitle: 'GMAIL TRADE WORLD',
+          brandSubtitle: 'Verified Global Gmail Marketplace',
+          heroTitle: 'The Trusted Global Gmail Marketplace',
+          heroSubtitle: 'All Gmail Categories: Outlook Recovery, Aged, PVA, 2FA, Workspace & Fresh • Instant Crypto Checkout • Worldwide Verified Sourcing',
+          packagesSectionTitle: 'UNLIMITED ACCESS PLANS (MONTHLY & ANNUAL)',
+          packagesSectionSubtitle: 'Unlock unlimited access to every Gmail category from any supported country worldwide — zero per-account fees.',
+          refundGuaranteeTitle: '100% OTP & Quality Refund Guarantee',
+          refundGuaranteeHeadline: 'If Any Gmail Fails to Receive OTP or Verification Code, You Get an Instant Replacement or 100% Full Crypto Refund — Guaranteed.',
+          refundGuaranteeBody: 'Every subscription and account purchase is shielded by our Zero-Risk Crypto Escrow Protection. If an account ever experiences OTP delivery failure or first-login issues, our automated desk issues a fresh replacement or processes a full crypto refund in USDT, BTC, or ETH.',
+          telegramHandle: 'https://t.me/GmailGlobal1',
+          supportEmail: 'support@gmailtradeworld.com',
+          escrowEmail: 'escrow@gmailtradeworld.com',
+          bulkEmail: 'bulk@gmailtradeworld.com',
+          responseSla: 'Under 4 Minutes • 24/7 Global Support'
+        },
+        metrics: {
+          activeBuyers: 12800,
+          accountsSold: 485000,
+          verifiedSellers: 2450,
+          supportedCountries: 60
+        },
+        wallets: [
+          { id: 'w-usdt', coin: 'USDT', label: 'USDT (TRC20)', network: 'TRON (TRC20)', address: 'TJrSWR98GnHV6njpxr71FsxWebtAK1VYJm', note: 'Send only USDT on TRON (TRC20) network.', active: true },
+          { id: 'w-btc', coin: 'BTC', label: 'BTC', network: 'Bitcoin Network', address: '1H8V7QPVzzCHkq63rz2LFcSZ3NTvTiCptd', note: 'Send only Bitcoin (BTC) to this address.', active: true },
+          { id: 'w-eth', coin: 'ETH', label: 'ETH (ERC20)', network: 'Ethereum (ERC20)', address: '0x00bf1f4d3c7ef51ca5503f1ec44a062ca3b91513', note: 'Send only ETH/ERC20 via Ethereum network.', active: true }
+        ],
+        packages: [
+          {
+            id: 'pkg-1m', name: '1 Month Unlimited Pass', durationLabel: '1 Month', durationDays: 30, price: 49, badgeText: 'Starter Unlimited', highlighted: false, active: true,
+            tagline: 'Full 30-day unlimited access to every Gmail category across 60+ supported countries.',
+            features: ['Unlimited Gmail claims across all countries', 'Outlook Recovery, PVA, Aged, 2FA & Fresh', 'Clean residential IP & recovery verified', '100% OTP Failure Replacement & Refund']
+          },
+          {
+            id: 'pkg-6m', name: '6 Months Pro Unlimited', durationLabel: '6 Months', durationDays: 180, price: 69, badgeText: 'Most Popular', highlighted: true, active: true,
+            tagline: 'Save 76% compared to monthly billing with priority access to all categories & bulk pools.',
+            features: ['Unlimited global Gmail access worldwide', 'Priority Aged (2020-2021) & Workspace stock', 'Bulk CSV export & IMAP health check', 'Zero-Risk OTP Non-Delivery Full Refund']
+          },
+          {
+            id: 'pkg-1y', name: '1 Year Enterprise Unlimited', durationLabel: '1 Year', durationDays: 365, price: 95, badgeText: 'Best Value', highlighted: false, active: true,
+            tagline: '365 days of unrestricted global sourcing across all Gmail categories & regions.',
+            features: ['365 days unlimited multi-country access', 'Dedicated VIP stock (Outlook, 2FA, Ads)', 'Instant 1-click OTP failure replacement', '24/7 dedicated desk & crypto escrow']
+          }
+        ],
+        listings: [
+          { id: 'usa-aged', title: 'USA Aged Gmail (2020-2021)', countryCode: 'US', countryName: 'United States', ageLabel: '2020-2021', accountType: 'Aged', features: ['USA IP', '2FA Enabled', 'Recovery Added'], stock: 420, pricePerAccount: 5.40 },
+          { id: 'uk-pva', title: 'UK Phone Verified Accounts', countryCode: 'GB', countryName: 'United Kingdom', ageLabel: '1 Year+', accountType: 'PVA', features: ['UK IP', '1 Year Old', 'Clean History'], stock: 185, pricePerAccount: 5.10 },
+          { id: 'ca-aged', title: 'Canada Aged PVA Accounts', countryCode: 'CA', countryName: 'Canada', ageLabel: '2+ Years', accountType: 'Aged', features: ['Canada IP', '2+ Years Aged', 'Active'], stock: 90, pricePerAccount: 5.75 },
+          { id: 'de-fresh', title: 'Germany Fresh PVA Accounts', countryCode: 'DE', countryName: 'Germany', ageLabel: 'Fresh', accountType: 'Fresh', features: ['Germany IP', 'Newly Created', 'High Quality'], stock: 310, pricePerAccount: 4.55 },
+          { id: 'au-pva', title: 'Australia Bulk Gmail Pack', countryCode: 'AU', countryName: 'Australia', ageLabel: '6 Months+', accountType: 'PVA', features: ['Australia IP', '6 Months Aged', 'High Trust'], stock: 150, pricePerAccount: 4.85 },
+          { id: 'usa-outlook', title: 'USA Outlook-Recovery Gmail Pack', countryCode: 'US', countryName: 'United States', ageLabel: '1 Year+', accountType: 'Outlook Recovery', features: ['Outlook Mail Recovery', 'USA IP', 'Clean History'], stock: 260, pricePerAccount: 4.75 },
+          { id: 'uk-2fa', title: 'UK 2FA-Protected Aged Gmail', countryCode: 'GB', countryName: 'United Kingdom', ageLabel: '2+ Years', accountType: '2FA Enabled', features: ['2FA Secret Key', 'UK IP', 'Recovery Added'], stock: 115, pricePerAccount: 5.60 },
+          { id: 'usa-ws', title: 'USA Google Workspace / Business Gmail', countryCode: 'US', countryName: 'United States', ageLabel: '1 Year+', accountType: 'Workspace', features: ['Workspace Ready', 'IMAP/SMTP Open', 'High Trust'], stock: 75, pricePerAccount: 6.25 },
+          { id: 'de-ads', title: 'Germany Ads & Marketing Ready Gmail', countryCode: 'DE', countryName: 'Germany', ageLabel: '2020-2021', accountType: 'Business / Ads', features: ['Warmed Activity', 'Ad-Ready History', 'EU Residential IP'], stock: 82, pricePerAccount: 5.95 },
+          { id: 'fr-nonpva', title: 'France Non-PVA Clean Bulk Gmail', countryCode: 'FR', countryName: 'France', ageLabel: 'Fresh', accountType: 'Non-PVA', features: ['France IP', 'Outlook Recovery', 'Bulk Ready'], stock: 540, pricePerAccount: 4.55 }
+        ],
+        orders: [],
+        sellSubmissions: [],
+        subscriptions: [],
+        tickets: [],
+        dailyTraffic: {}
+      };
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) return Object.assign({}, DEFAULT_STATE, JSON.parse(saved));
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      const state = loadState();
+      const todayKey = new Date().toISOString().slice(0, 10);
+      let visitorId = sessionStorage.getItem('gtw_vis_id');
+      if (!visitorId) {
+        visitorId = 'vis_' + Math.random().toString(36).slice(2, 10);
+        sessionStorage.setItem('gtw_vis_id', visitorId);
+      }
+      if (!state.dailyTraffic[todayKey]) {
+        state.dailyTraffic[todayKey] = { visitors: [], pageViews: 0 };
+      }
+      if (!state.dailyTraffic[todayKey].visitors.includes(visitorId)) {
+        state.dailyTraffic[todayKey].visitors.push(visitorId);
+      }
+      state.dailyTraffic[todayKey].pageViews += 1;
+      saveState();
+
+      // App Runtime State
+      let activePage = 'login';
+      let currentUser = null;
+      let authTab = 'phone'; // 'phone' | 'gmail' | 'biometric'
+      let phoneStep = 'enter'; // 'enter' | 'otp'
+      let pendingPhoneOtp = '';
+      let pendingPhoneValue = '';
+      let gmailSubMode = 'signin'; // 'signin' | 'signup'
+      let countryFilter = 'ALL';
+      let typeFilter = 'all';
+      let cart = [];
+      let adminUnlocked = false;
+      let adminTab = 'traffic';
+      let tapCount = 0;
+      let lastTapAt = 0;
+      let bioStream = null;
+      let bioTimer = null;
+
+      function esc(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+      function toast(msg) {
+        const el = document.getElementById('toast-box');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+      async function sha256Hex(str) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      function renderQr(containerId, text) {
+        const el = document.getElementById(containerId);
+        if (!el) return;
+        el.innerHTML = '';
+        if (window.QRCode) {
+          new window.QRCode(el, { text, width: 132, height: 132, colorDark: '#0b111b', colorLight: '#ffffff' });
+        } else {
+          el.innerHTML = '<div class="text-[10px] text-slate-800 p-2 font-mono break-all">' + esc(text) + '</div>';
+        }
+      }
+
+      // Navigation & 11-tap Admin Secret
+      window.handleBrandTap = function () {
+        const now = Date.now();
+        if (now - lastTapAt > 4000) tapCount = 0;
+        lastTapAt = now;
+        tapCount += 1;
+        if (tapCount === 1 && currentUser && activePage !== 'home') {
+          navigate('home');
+        }
+        if (tapCount >= 11) {
+          tapCount = 0;
+          lastTapAt = 0;
+          if (adminUnlocked) openAdminModal();
+          else openAdminActivationModal();
+        }
+      };
+
+      window.navigate = function (page) {
+        stopBiometricCam();
+        activePage = page;
+        if (state.dailyTraffic[todayKey]) {
+          state.dailyTraffic[todayKey].pageViews += 1;
+          saveState();
+        }
+        document.getElementById('mobile-nav').classList.add('hidden');
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.toggleMobileMenu = function () {
+        document.getElementById('mobile-nav').classList.toggle('hidden');
+      };
+
+      function stopBiometricCam() {
+        if (bioTimer) { clearInterval(bioTimer); bioTimer = null; }
+        if (bioStream) { bioStream.getTracks().forEach((t) => t.stop()); bioStream = null; }
+      }
+
+      function completeAuth(user) {
+        stopBiometricCam();
+        currentUser = user;
+        activePage = 'home';
+        toast('Verified & signed in as ' + user.contact);
+        render();
+      }
+
+      window.signOutUser = function () {
+        currentUser = null;
+        activePage = 'login';
+        toast('Signed out');
+        render();
+      };
+
+      function requireLogin(thenFn) {
+        if (!currentUser) {
+          toast('Please verify with Phone, Gmail, or Biometric first.');
+          navigate('login');
+          return false;
+        }
+        thenFn();
+        return true;
+      }
+
+      function renderHeader() {
+        document.getElementById('nav-brand-title').textContent = state.siteSettings.brandTitle;
+        document.getElementById('nav-brand-sub').textContent = state.siteSettings.brandSubtitle;
+        document.getElementById('footer-brand').textContent = state.siteSettings.brandTitle;
+        document.getElementById('footer-year').textContent = new Date().getFullYear();
+        document.getElementById('footer-tg').href = state.siteSettings.telegramHandle;
+
+        const links = [
+          { key: 'buy', label: 'Buy Accounts' },
+          { key: 'sell', label: 'Sell Accounts' },
+          { key: 'bulk', label: 'Bulk Orders' },
+          { key: 'verification', label: 'Verification & Trust' },
+          { key: 'pricing', label: 'Pricing' },
+          { key: 'support', label: 'Support' }
+        ];
+        document.getElementById('desktop-nav').innerHTML = links.map((l) => `
+          <button type="button" onclick="navigate('${l.key}')" class="text-[13px] font-medium py-1.5 border-b-2 cursor-pointer whitespace-nowrap ${activePage === l.key ? 'text-cyan-300 border-cyan-400 font-semibold' : 'text-slate-300 border-transparent hover:text-white'}">${l.label}</button>
+        `).join('');
+        document.getElementById('mobile-nav').innerHTML =
+          `<button type="button" onclick="navigate('home')" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[#162234] text-slate-200 cursor-pointer">Overview</button>` +
+          links.map((l) => `<button type="button" onclick="navigate('${l.key}')" class="px-3 py-1.5 rounded-md text-xs font-medium ${activePage === l.key ? 'bg-[#1c324e] text-cyan-300' : 'bg-[#162234] text-slate-300'} cursor-pointer">${l.label}</button>`).join('');
+
+        const cartQty = cart.reduce((s, c) => s + c.quantity, 0);
+        const cartBtn = document.getElementById('cart-btn');
+        if (cartQty > 0) {
+          cartBtn.classList.remove('hidden');
+          cartBtn.classList.add('flex');
+          document.getElementById('cart-count-badge').textContent = cartQty;
+        } else {
+          cartBtn.classList.add('hidden');
+          cartBtn.classList.remove('flex');
+        }
+
+        const authBtn = document.getElementById('auth-nav-btn');
+        if (currentUser) {
+          authBtn.textContent = currentUser.name.split(' ')[0] + ' (Account)';
+          authBtn.onclick = () => openAccountModal();
+        } else {
+          authBtn.textContent = 'Sign Up / Sign In';
+          authBtn.onclick = () => navigate('login');
+        }
+      }
+
+      // ================= LOGIN PAGE (STRICTLY 3 SYSTEMS) =================
+      function renderLoginPage() {
+        return `
+        <div class="flex-1 flex flex-col justify-center max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+          <div class="text-center max-w-3xl mx-auto mb-8">
+            <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">Access Your Global Exchange Account</h1>
+            <p class="mt-2.5 text-sm sm:text-base text-slate-400">Sign in securely with Phone Number, Gmail, or Biometric Verification &bull; Global Verified Sourcing</p>
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-slate-300 font-mono-tabular">
+              <span>Active Buyers: <strong class="text-cyan-400">${(state.metrics.activeBuyers / 1000).toFixed(1)}K+</strong></span>
+              <span>Accounts Sold: <strong class="text-cyan-400">${Math.round(state.metrics.accountsSold / 1000)}K+</strong></span>
+              <span>Verified Sellers: <strong class="text-cyan-400">${state.metrics.verifiedSellers.toLocaleString()}+</strong></span>
+              <span>Countries: <strong class="text-cyan-400">${state.metrics.supportedCountries}+</strong></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <!-- Left Panel -->
+            <section class="lg:col-span-6 bg-gradient-to-b from-[#162334] to-[#121d2c] border border-[#253348] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    Live Gmail Verification Stream
+                  </span>
+                  <span class="text-[11px] font-semibold text-cyan-300">3 Verified Methods</span>
+                </div>
+
+                <div class="relative rounded-2xl bg-[#0c1523] border border-[#22334b] p-5 mb-5 overflow-hidden">
+                  <div class="relative h-48 flex items-center justify-center">
+                    <svg class="absolute w-48 h-48" viewBox="0 0 220 220" fill="none">
+                      <g class="orbit-cw">
+                        <circle cx="110" cy="110" r="92" stroke="#22d3ee" stroke-opacity="0.28" stroke-width="1.4" stroke-dasharray="8 8" />
+                        <circle cx="110" cy="18" r="4.5" fill="#22d3ee" />
+                      </g>
+                      <g class="orbit-ccw">
+                        <circle cx="110" cy="110" r="68" stroke="#f5a623" stroke-opacity="0.32" stroke-width="1.4" stroke-dasharray="5 7" />
+                        <circle cx="42" cy="110" r="4" fill="#34d399" />
+                      </g>
+                    </svg>
+                    <div class="gmail-float relative z-10 w-28 h-20 rounded-2xl bg-gradient-to-br from-[#192b44] to-[#0f1b2d] border-2 border-cyan-400/60 flex items-center justify-center">
+                      <svg width="64" height="48" viewBox="0 0 64 48" fill="none">
+                        <rect x="4" y="6" width="56" height="36" rx="6" fill="#0d1624" stroke="#38bdf8" stroke-width="2" />
+                        <path d="M8 13L32 29L56 13" stroke="#f5a623" stroke-width="3.2" stroke-linecap="round" />
+                        <circle cx="52" cy="10" r="6" fill="#10b981" />
+                        <path d="M49.5 10L51.3 11.8L54.8 8.3" stroke="#fff" stroke-width="1.6" stroke-linecap="round" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="space-y-2.5">
+                  <button type="button" onclick="setLoginTab('phone')" class="w-full text-left rounded-xl px-4 py-2.5 flex items-center justify-between border cursor-pointer ${authTab === 'phone' ? 'bg-[#1b2e46] border-cyan-400/50' : 'bg-[#1a283b]/65 border-[#253348]'}">
+                    <div><div class="text-xs sm:text-sm font-semibold text-white">1. Phone Number Login</div><div class="text-[11px] text-slate-400">Instant 6-digit SMS OTP verification</div></div>
+                    <span class="text-[11px] font-semibold text-emerald-400">OTP</span>
+                  </button>
+                  <button type="button" onclick="triggerDirectGmailVerify()" class="w-full text-left rounded-xl px-4 py-2.5 flex items-center justify-between border cursor-pointer ${authTab === 'gmail' ? 'bg-[#1b2e46] border-cyan-400/50' : 'bg-[#1a283b]/65 border-[#253348]'}">
+                    <div><div class="text-xs sm:text-sm font-semibold text-white">2. Continue Directly with Gmail</div><div class="text-[11px] text-slate-400">Instant Google / Gmail verification &amp; sign-in</div></div>
+                    <span class="text-[11px] font-semibold text-amber-400">Verify</span>
+                  </button>
+                  <button type="button" onclick="setLoginTab('biometric')" class="w-full text-left rounded-xl px-4 py-2.5 flex items-center justify-between border cursor-pointer ${authTab === 'biometric' ? 'bg-[#1b2e46] border-cyan-400/50' : 'bg-[#1a283b]/65 border-[#253348]'}">
+                    <div><div class="text-xs sm:text-sm font-semibold text-white">3. Biometric Verification</div><div class="text-[11px] text-slate-400">Face Scan &amp; Fingerprint authentication</div></div>
+                    <span class="text-[11px] font-semibold text-cyan-400">Biometric</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Right Panel: Strictly 3 Login Systems -->
+            <section class="lg:col-span-6 bg-gradient-to-b from-[#162334] to-[#121d2c] border border-[#253348] rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl">
+              <div>
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#0e1726] border border-[#223247] mb-5">
+                  <button type="button" onclick="setLoginTab('phone')" class="py-2.5 text-xs sm:text-sm font-semibold rounded-lg cursor-pointer ${authTab === 'phone' ? 'bg-[#1d2d42] text-white border border-[#344966]' : 'text-slate-400'}">Phone</button>
+                  <button type="button" onclick="setLoginTab('gmail')" class="py-2.5 text-xs sm:text-sm font-semibold rounded-lg cursor-pointer ${authTab === 'gmail' ? 'bg-[#1d2d42] text-white border border-[#344966]' : 'text-slate-400'}">Gmail</button>
+                  <button type="button" onclick="setLoginTab('biometric')" class="py-2.5 text-xs sm:text-sm font-semibold rounded-lg cursor-pointer ${authTab === 'biometric' ? 'bg-[#1d2d42] text-white border border-[#344966]' : 'text-slate-400'}">Biometric</button>
+                </div>
+
+                <div id="login-alert" class="hidden mb-4 rounded-xl px-4 py-3 text-xs border"></div>
+
+                ${authTab === 'phone' ? renderPhoneTab() : authTab === 'gmail' ? renderGmailTab() : renderBiometricTab()}
+              </div>
+            </section>
+          </div>
+        </div>`;
+      }
+
+      function renderPhoneTab() {
+        if (phoneStep === 'enter') {
+          return `
+          <form onsubmit="submitPhoneSendOtp(event)" class="space-y-4">
+            <div class="bg-[#1a283b]/65 border border-[#253348] rounded-xl p-4">
+              <h3 class="text-sm font-bold text-white">Login with Phone Number</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Enter your mobile number to receive a 6-digit OTP code.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Display Name (Optional)</label>
+              <input id="p-name" type="text" placeholder="Alex Mercer" class="w-full rounded-xl px-4 py-2.5 text-sm bg-[#1a283b] border border-[#2c3e57] text-white focus:outline-none focus:border-cyan-400" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1.5">Phone Number</label>
+              <div class="grid grid-cols-12 gap-2">
+                <select id="p-code" class="col-span-4 rounded-xl px-2.5 py-2.5 text-xs bg-[#1a283b] border border-[#2c3e57] text-white">
+                  <option value="+1">US/CA (+1)</option><option value="+44">UK (+44)</option><option value="+49">DE (+49)</option><option value="+61">AU (+61)</option><option value="+33">FR (+33)</option><option value="+65">SG (+65)</option><option value="+971">UAE (+971)</option><option value="+91">IN (+91)</option>
+                </select>
+                <input id="p-num" type="tel" required placeholder="302 555 0194" class="col-span-8 rounded-xl px-3.5 py-2.5 text-sm bg-[#1a283b] border border-[#2c3e57] text-white focus:outline-none focus:border-cyan-400" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold bg-gradient-to-b from-[#f7b035] to-[#eca01e] text-[#0b121e] cursor-pointer">Send Verification OTP &rarr;</button>
+          </form>`;
+        }
+        return `
+        <form onsubmit="submitPhoneVerifyOtp(event)" class="space-y-4">
+          <div class="bg-[#1a283b]/65 border border-[#253348] rounded-xl p-4">
+            <h3 class="text-sm font-bold text-white">Enter 6-Digit Phone OTP</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Code sent to <span class="text-cyan-300">${esc(pendingPhoneValue)}</span> (Test Code: <strong class="text-amber-300">${esc(pendingPhoneOtp)}</strong>)</p>
+          </div>
+          <input id="p-otp" type="text" maxlength="6" required placeholder="6-digit OTP" value="${esc(pendingPhoneOtp)}" class="w-full rounded-xl px-4 py-3 text-center text-lg font-bold font-mono-tabular bg-[#1a283b] border border-[#2c3e57] text-white focus:outline-none focus:border-cyan-400" />
+          <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold bg-gradient-to-b from-[#f7b035] to-[#eca01e] text-[#0b121e] cursor-pointer">Verify Phone &amp; Sign In &rarr;</button>
+          <button type="button" onclick="resetPhoneStep()" class="w-full py-1.5 text-xs text-slate-400 hover:text-white cursor-pointer">&larr; Change Phone Number</button>
+        </form>`;
+      }
+
+      function renderGmailTab() {
+        return `
+        <div class="space-y-4">
+          <button type="button" onclick="triggerDirectGmailVerify()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-sm flex items-center justify-center gap-2.5 shadow-lg cursor-pointer">
+            <span class="font-extrabold text-blue-600">G</span>
+            <span>Continue with Gmail (Direct Verify)</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-lg bg-[#0e1726] border border-[#223247]">
+            <button type="button" onclick="setGmailMode('signin')" class="py-2 text-xs font-semibold rounded-md cursor-pointer ${gmailSubMode === 'signin' ? 'bg-[#1a2a40] text-cyan-300 border border-cyan-500/35' : 'text-slate-400'}">Sign In with Gmail</button>
+            <button type="button" onclick="setGmailMode('signup')" class="py-2 text-xs font-semibold rounded-md cursor-pointer ${gmailSubMode === 'signup' ? 'bg-[#1a2a40] text-cyan-300 border border-cyan-500/35' : 'text-slate-400'}">Create Gmail Account</button>
+          </div>
+          <form onsubmit="submitGmailAuth(event)" class="space-y-3.5">
+            ${gmailSubMode === 'signup' ? `<input id="g-name" type="text" required placeholder="Full Name" class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#1a283b] border border-[#2c3e57] text-white" />` : ''}
+            <input id="g-email" type="email" required placeholder="yourname@gmail.com" class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#1a283b] border border-[#2c3e57] text-white" />
+            <input id="g-pass" type="password" required placeholder="Password (min 6 chars)" class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#1a283b] border border-[#2c3e57] text-white" />
+            <button type="submit" class="w-full py-3 rounded-xl text-sm font-bold bg-gradient-to-b from-[#f7b035] to-[#eca01e] text-[#0b121e] cursor-pointer">${gmailSubMode === 'signin' ? 'Sign In with Gmail' : 'Sign Up with Gmail'}</button>
+          </form>
+        </div>`;
+      }
+
+      function renderBiometricTab() {
+        return `
+        <div class="space-y-4">
+          <div class="text-center">
+            <h3 class="text-base font-bold text-white">Biometric Verification Login</h3>
+            <p class="text-xs text-slate-400 mt-1">Authenticate via Face Scan or Device Fingerprint.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="b-name" type="text" placeholder="Trader Name (Optional)" class="rounded-xl px-3 py-2 text-xs bg-[#1a283b] border border-[#2c3e57] text-white" />
+            <input id="b-id" type="text" placeholder="Gmail/Phone (Optional)" class="rounded-xl px-3 py-2 text-xs bg-[#1a283b] border border-[#2c3e57] text-white" />
+          </div>
+          <div class="relative mx-auto w-44 h-44 rounded-full bg-[#0b1320] border-2 border-cyan-400/50 flex items-center justify-center overflow-hidden">
+            <video id="bio-video" autoplay playsinline muted class="hidden w-full h-full object-cover scale-x-[-1]"></video>
+            <div id="bio-overlay" class="text-cyan-300 text-xs font-semibold">Biometric Scanner</div>
+            <div id="bio-laser" class="hidden face-laser"></div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs"><span id="bio-status" class="text-cyan-300">Ready</span><span id="bio-pct" class="font-mono-tabular">0%</span></div>
+            <div class="w-full h-2 rounded-full bg-[#0e1726] overflow-hidden"><div id="bio-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" style="width:0%"></div></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="startBiometric('face')" class="bg-gradient-to-b from-[#f7b035] to-[#eca01e] text-[#0b121e] font-bold py-2.5 rounded-xl text-xs cursor-pointer">Face Scan Login</button>
+            <button type="button" onclick="startBiometric('fingerprint')" class="bg-gradient-to-b from-[#1aa3c0] to-[#14859e] text-white font-semibold py-2.5 rounded-xl text-xs cursor-pointer">Fingerprint Login</button>
+          </div>
+        </div>`;
+      }
+
+      window.setLoginTab = function (t) { stopBiometricCam(); authTab = t; render(); };
+      window.setGmailMode = function (m) { gmailSubMode = m; render(); };
+      window.resetPhoneStep = function () { phoneStep = 'enter'; render(); };
+      window.submitPhoneSendOtp = function (e) {
+        e.preventDefault();
+        const raw = document.getElementById('p-num').value.replace(/\D/g, '');
+        if (raw.length < 7) return toast('Enter a valid phone number (7+ digits).');
+        pendingPhoneValue = document.getElementById('p-code').value + raw;
+        pendingPhoneOtp = String(Math.floor(100000 + Math.random() * 900000));
+        phoneStep = 'otp';
+        render();
+      };
+      window.submitPhoneVerifyOtp = function (e) {
+        e.preventDefault();
+        const code = document.getElementById('p-otp').value.trim();
+        if (code !== pendingPhoneOtp) return toast('Invalid 6-digit OTP code.');
+        const name = (document.getElementById('p-name')?.value || '').trim() || ('Phone Trader ' + pendingPhoneValue.slice(-4));
+        completeAuth({ name, contact: pendingPhoneValue, method: 'phone' });
+      };
+      window.triggerDirectGmailVerify = function () {
+        authTab = 'gmail';
+        openDirectGmailModal();
+      };
+      window.submitGmailAuth = function (e) {
+        e.preventDefault();
+        const email = document.getElementById('g-email').value.trim().toLowerCase();
+        const pass = document.getElementById('g-pass').value;
+        if (!/^[a-z0-9._%+-]+@(gmail\.com|googlemail\.com)$/.test(email)) return toast('Enter a valid @gmail.com address.');
+        if (pass.length < 6) return toast('Password must be at least 6 characters.');
+        const name = (document.getElementById('g-name')?.value || '').trim() || email.split('@')[0];
+        completeAuth({ name, contact: email, method: 'gmail' });
+      };
+      window.startBiometric = async function (mode) {
+        const video = document.getElementById('bio-video');
+        if (mode === 'face' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            bioStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+            if (video) { video.srcObject = bioStream; video.classList.remove('hidden'); }
+          } catch (e) {}
+        }
+        document.getElementById('bio-laser')?.classList.remove('hidden');
+        let pct = 0;
+        bioTimer = setInterval(() => {
+          pct = Math.min(100, pct + 8);
+          const bar = document.getElementById('bio-bar');
+          const pctEl = document.getElementById('bio-pct');
+          const stEl = document.getElementById('bio-status');
+          if (bar) bar.style.width = pct + '%';
+          if (pctEl) pctEl.textContent = pct + '%';
+          if (stEl) stEl.textContent = pct < 50 ? 'Scanning biometric template...' : pct < 100 ? 'Verifying liveness...' : 'Match Confirmed!';
+          if (pct >= 100) {
+            clearInterval(bioTimer);
+            const name = (document.getElementById('b-name')?.value || '').trim() || (mode === 'face' ? 'Face ID Trader' : 'Fingerprint Trader');
+            const contact = (document.getElementById('b-id')?.value || '').trim() || ('bio.' + Math.random().toString(36).slice(2, 6) + '@gmail.com');
+            completeAuth({ name, contact, method: 'biometric' });
+          }
+        }, 70);
+      };
+
+      // ================= MARKETPLACE SECTIONS =================
+      function renderPackagesSection() {
+        return `
+        <section class="bg-[#121c2b] border border-[#223247] rounded-xl p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 class="text-base font-bold text-amber-300 uppercase tracking-wide">${esc(state.siteSettings.packagesSectionTitle)}</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">${esc(state.siteSettings.packagesSectionSubtitle)}</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${state.packages.filter((p) => p.active).map((p) => `
+              <div class="rounded-xl p-5 flex flex-col justify-between ${p.highlighted ? 'bg-[#162438] border border-cyan-400/60 shadow-lg' : 'bg-[#172335] border border-[#263850]'}">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-bold text-white">${esc(p.name)}</span>
+                    <span class="text-[11px] font-semibold text-cyan-300">${esc(p.badgeText || '')}</span>
+                  </div>
+                  <div class="mt-3 flex items-baseline gap-1.5">
+                    <span class="text-3xl font-extrabold text-white font-mono-tabular">$${p.price}</span>
+                    <span class="text-xs text-slate-400">/ ${esc(p.durationLabel)}</span>
+                  </div>
+                  <p class="mt-2 text-xs text-slate-300/90">${esc(p.tagline)}</p>
+                  <ul class="mt-4 space-y-2 border-t border-[#24364e] pt-4">
+                    ${p.features.map((f) => `<li class="text-xs text-slate-200">&check; ${esc(f)}</li>`).join('')}
+                  </ul>
+                </div>
+                <button type="button" onclick="openPackageCheckout('${p.id}')" class="mt-5 w-full py-2.5 rounded-md font-bold text-xs cursor-pointer ${p.highlighted ? 'bg-[#eba01c] hover:bg-[#f5ad2b] text-[#0c131f]' : 'bg-[#239ab6] hover:bg-[#2bb0cf] text-[#08131d]'}">
+                  Get ${esc(p.durationLabel)} Unlimited ($${p.price})
+                </button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="bg-[#0e1826] border border-[#234861] rounded-xl p-4 sm:p-5">
+            <div class="text-cyan-300 text-xs font-bold uppercase tracking-wider">${esc(state.siteSettings.refundGuaranteeTitle)}</div>
+            <h3 class="text-sm sm:text-base font-bold text-white mt-1">${esc(state.siteSettings.refundGuaranteeHeadline)}</h3>
+            <p class="text-xs text-slate-300/85 mt-1.5">${esc(state.siteSettings.refundGuaranteeBody)}</p>
+          </div>
+        </section>`;
+      }
+
+      function renderBuyPanel() {
+        const categories = ['all', 'Outlook Recovery', 'PVA', 'Aged', '2FA Enabled', 'Workspace', 'Business / Ads', 'Fresh', 'Non-PVA'];
+        const countries = ['ALL', ...Array.from(new Set(state.listings.map((l) => l.countryCode)))];
+        const filtered = state.listings.filter((l) => (countryFilter === 'ALL' || l.countryCode === countryFilter) && (typeFilter === 'all' || l.accountType === typeFilter));
+
+        return `
+        <section class="bg-[#121c2b] border border-[#223247] rounded-xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-white uppercase tracking-wide">BUY ACCOUNTS — ALL GMAIL CATEGORIES</h2>
+              <p class="text-xs text-slate-400">Minimum order: <strong class="text-amber-300">${MIN_ORDER_QTY} Gmail Accounts</strong> &bull; Minimum rate: <strong class="text-cyan-300">$${MIN_UNIT_RATE.toFixed(2)}+ / account</strong></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select onchange="setCountryFilter(this.value)" class="bg-[#172335] border border-[#2a3d56] rounded-md px-3 py-1.5 text-xs text-white">
+                ${countries.map((c) => `<option value="${c}" ${countryFilter === c ? 'selected' : ''}>${c === 'ALL' ? 'All Countries' : c}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${categories.map((cat) => `
+              <button type="button" onclick="setTypeFilter('${cat}')" class="px-2.5 py-1.5 rounded-md text-[11px] font-semibold cursor-pointer ${typeFilter === cat ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50' : 'bg-[#172335] text-slate-300 border border-[#25364d]'}">${cat === 'all' ? 'All Categories' : esc(cat)}</button>
+            `).join('')}
+          </div>
+
+          <div class="space-y-3">
+            ${filtered.map((l) => {
+              const unit = Math.max(MIN_UNIT_RATE, l.pricePerAccount);
+              const minTotal = (unit * MIN_ORDER_QTY).toFixed(2);
+              return `
+              <div class="bg-[#172335] border border-[#263850] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-bold text-white">${esc(l.title)}</span>
+                    <span class="text-[11px] font-semibold text-cyan-300">${esc(l.accountType)}</span>
+                    <span class="text-[11px] text-slate-400">&bull; Stock: <strong class="text-emerald-400 font-mono-tabular">${l.stock}</strong></span>
+                  </div>
+                  <div class="text-xs text-slate-400">${l.features.map(esc).join(' &bull; ')}</div>
+                  <div class="text-xs text-amber-300 font-mono-tabular">
+                    1 Account: $${unit.toFixed(2)} &bull; Min ${MIN_ORDER_QTY} Accounts Total: <strong>$${minTotal}</strong>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="addToCart('${l.id}')" class="px-3 py-2 rounded-md bg-[#1d2e45] hover:bg-[#263c5a] border border-[#344d6e] text-xs font-semibold text-cyan-200 cursor-pointer">+ Add ${MIN_ORDER_QTY}</button>
+                  <button type="button" onclick="openListingCheckout('${l.id}')" class="px-4 py-2 rounded-md bg-[#eba01c] hover:bg-[#f5ad2b] text-[#0c131f] text-xs font-bold cursor-pointer">Buy Min ${MIN_ORDER_QTY} ($${minTotal})</button>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        </section>`;
+      }
+
+      function renderSellPanel() {
+        return `
+        <section class="bg-[#121c2b] border border-[#223247] rounded-xl p-5 sm:p-6 space-y-4">
+          <h2 class="text-sm sm:text-base font-bold text-white uppercase tracking-wide">SELL YOUR GMAIL ACCOUNTS — CRYPTO PAYOUTS</h2>
+          <form onsubmit="submitSellOrder(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input id="sell-country" type="text" required placeholder="Origin Country (e.g. USA, UK, DE)" class="bg-[#172335] border border-[#2a3d56] rounded-md px-3 py-2.5 text-xs text-white" />
+            <input id="sell-qty" type="number" min="1" value="10" required placeholder="Quantity" class="bg-[#172335] border border-[#2a3d56] rounded-md px-3 py-2.5 text-xs text-white" />
+            <select id="sell-method" class="bg-[#172335] border border-[#2a3d56] rounded-md px-3 py-2.5 text-xs text-white">
+              <option value="USDT (TRC20)">USDT (TRC20)</option><option value="BTC">BTC</option><option value="ETH (ERC20)">ETH (ERC20)</option>
+            </select>
+            <input id="sell-addr" type="text" required placeholder="Your Crypto Payout Address" class="bg-[#172335] border border-[#2a3d56] rounded-md px-3 py-2.5 text-xs text-white" />
+            <button type="submit" class="md:col-span-2 py-2.5 rounded-md bg-[#eba01c] hover:bg-[#f5ad2b] text-[#0c131f] font-bold text-xs cursor-pointer">Submit Batch for Verification &amp; Crypto Payout</button>
+          </form>
+        </section>`;
+      }
+
+      function renderSupportPage() {
+        return `
+        <div class="max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+          <section class="bg-[#121c2b] border border-[#223247] rounded-xl p-6 space-y-4">
+            <h1 class="text-xl font-extrabold text-white">24/7 Global Support &amp; Escrow Desk</h1>
+            <p class="text-xs sm:text-sm text-slate-300">${esc(state.siteSettings.responseSla)}</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div class="bg-[#172335] border border-[#25364d] rounded-lg p-4">
+                <div class="text-slate-400">Official Telegram</div>
+                <a href="${esc(state.siteSettings.telegramHandle)}" target="_blank" rel="noopener noreferrer" class="text-cyan-300 font-bold text-sm mt-1 inline-block hover:underline">${esc(state.siteSettings.telegramHandle)}</a>
+              </div>
+              <div class="bg-[#172335] border border-[#25364d] rounded-lg p-4">
+                <div class="text-slate-400">Support Email</div>
+                <div class="text-white font-semibold mt-1">${esc(state.siteSettings.supportEmail)}</div>
+              </div>
+              <div class="bg-[#172335] border border-[#25364d] rounded-lg p-4">
+                <div class="text-slate-400">Escrow &amp; Bulk Desk</div>
+                <div class="text-white font-semibold mt-1">${esc(state.siteSettings.escrowEmail)}</div>
+              </div>
+            </div>
+          </section>
+          <form onsubmit="submitSupportTicket(event)" class="bg-[#121c2b] border border-[#223247] rounded-xl p-6 space-y-3">
+            <h2 class="text-sm font-bold text-white uppercase">Send Direct Support / OTP Refund Ticket</h2>
+            <input id="tkt-subject" type="text" required placeholder="Order ID or Subject" class="w-full bg-[#172335] border border-[#2a3d56] rounded-md px-3 py-2.5 text-xs text-white" />
+            <textarea id="tkt-msg" rows="3" required placeholder="Describe your request..." class="w-full bg-[#172335] border border-[#2a3d56] rounded-md px-3 py-2.5 text-xs text-white"></textarea>
+            <button type="submit" class="px-5 py-2.5 rounded-md bg-[#eba01c] text-[#0c131f] font-bold text-xs cursor-pointer">Submit Ticket</button>
+          </form>
+        </div>`;
+      }
+
+      function renderHomeAndPages() {
+        if (activePage === 'login') return renderLoginPage();
+        if (activePage === 'support') return renderSupportPage();
+
+        if (activePage === 'buy') {
+          return `<div class="max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">${renderBuyPanel()}</div>`;
+        }
+        if (activePage === 'sell') {
+          return `<div class="max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">${renderSellPanel()}</div>`;
+        }
+        if (activePage === 'pricing') {
+          return `<div class="max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">${renderPackagesSection()}</div>`;
+        }
+        if (activePage === 'bulk' || activePage === 'verification') {
+          return `
+          <div class="max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+            <section class="bg-[#121c2b] border border-[#223247] rounded-xl p-6 space-y-3">
+              <h1 class="text-xl font-extrabold text-white">${activePage === 'bulk' ? 'Bulk Enterprise Gmail Orders (5 to 5,000+ Accounts)' : 'Verification, Escrow & 100% OTP Refund Guarantee'}</h1>
+              <p class="text-xs sm:text-sm text-slate-300">Every account is verified for clean residential IP history, Outlook recovery &amp; 2FA readiness. Minimum batch order is ${MIN_ORDER_QTY} Gmail accounts starting at $${MIN_UNIT_RATE.toFixed(2)}/ea.</p>
+            </section>
+            ${renderBuyPanel()}
+          </div>`;
+        }
+
+        // Home Overview
+        return `
+        <div class="max-w-[1320px] w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+          <section class="bg-gradient-to-br from-[#142033] to-[#0f1928] border border-[#24364e] rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-2 max-w-2xl">
+              <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">${esc(state.siteSettings.heroTitle)}</h1>
+              <p class="text-xs sm:text-sm text-slate-300">${esc(state.siteSettings.heroSubtitle)}</p>
+              <div class="pt-2 flex flex-wrap gap-2.5">
+                <button type="button" onclick="navigate('buy')" class="px-5 py-2.5 rounded-lg bg-[#eba01c] hover:bg-[#f5ad2b] text-[#0c131f] font-bold text-xs cursor-pointer">Browse Accounts</button>
+                <button type="button" onclick="navigate('pricing')" class="px-5 py-2.5 rounded-lg bg-[#1a2b42] border border-cyan-400/40 text-cyan-200 font-semibold text-xs cursor-pointer">Unlimited Passes ($49 / $69 / $95)</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs font-mono-tabular shrink-0">
+              <div class="bg-[#101a29] border border-[#23354d] rounded-xl p-3.5"><div class="text-slate-400">Active Buyers</div><div class="text-lg font-extrabold text-cyan-300">${(state.metrics.activeBuyers / 1000).toFixed(1)}K+</div></div>
+              <div class="bg-[#101a29] border border-[#23354d] rounded-xl p-3.5"><div class="text-slate-400">Accounts Sold</div><div class="text-lg font-extrabold text-amber-300">${Math.round(state.metrics.accountsSold / 1000)}K+</div></div>
+            </div>
+          </section>
+          ${renderPackagesSection()}
+          ${renderBuyPanel()}
+          ${renderSellPanel()}
+        </div>`;
+      }
+
+      // ================= ACTIONS & MODALS =================
+      window.setCountryFilter = function (c) { countryFilter = c; render(); };
+      window.setTypeFilter = function (t) { typeFilter = t; render(); };
+      window.addToCart = function (listingId) {
+        const l = state.listings.find((x) => x.id === listingId);
+        if (!l) return;
+        const ex = cart.find((c) => c.listingId === listingId);
+        if (ex) ex.quantity += 1;
+        else cart.push({ listingId, quantity: MIN_ORDER_QTY });
+        toast('Added ' + MIN_ORDER_QTY + 'x ' + l.title + ' to Cart');
+        renderHeader();
+      };
+
+      function openCryptoCheckoutModal({ title, amount, onConfirm }) {
+        const activeWallets = state.wallets.filter((w) => w.active);
+        let selectedWalletId = activeWallets[0]?.id || '';
+        const root = document.getElementById('modal-root');
+        root.classList.remove('hidden');
+
+        function drawModal() {
+          const w = activeWallets.find((x) => x.id === selectedWalletId) || activeWallets[0];
+          root.innerHTML = `
+          <div class="w-full max-w-lg bg-[#121c2b] border border-[#263852] rounded-2xl p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">${esc(title)}</h3>
+              <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white text-sm cursor-pointer">✕</button>
+            </div>
+            <div class="text-sm font-bold text-amber-300 font-mono-tabular">Total Due: $${Number(amount).toFixed(2)} USD</div>
+            <div class="grid grid-cols-3 gap-2">
+              ${activeWallets.map((item) => `
+                <button type="button" onclick="selectModalWallet('${item.id}')" class="py-2 px-2 rounded-lg text-xs font-bold cursor-pointer border ${item.id === w.id ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-[#172335] border-[#293d58] text-slate-300'}">${esc(item.label)}</button>
+              `).join('')}
+            </div>
+            ${w ? `
+            <div class="bg-[#0e1726] border border-[#243752] rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
+              <div id="checkout-qr" class="bg-white p-2 rounded-lg shrink-0"></div>
+              <div class="space-y-1.5 min-w-0 w-full">
+                <div class="text-xs font-bold text-cyan-300">${esc(w.label)} — ${esc(w.network)}</div>
+                <div class="text-[11px] font-mono-tabular text-white break-all bg-[#162235] p-2 rounded border border-[#273b57]">${esc(w.address)}</div>
+                <button type="button" onclick="copyText('${esc(w.address)}')" class="text-[11px] text-amber-300 hover:underline cursor-pointer">Copy Wallet Address</button>
+              </div>
+            </div>` : ''}
+            <input id="co-txid" type="text" placeholder="Optional Crypto TxID / Hash" class="w-full bg-[#172335] border border-[#2a3d56] rounded-md px-3 py-2 text-xs text-white" />
+            <button type="button" id="co-submit-btn" class="w-full py-2.5 rounded-md bg-[#eba01c] hover:bg-[#f5ad2b] text-[#0c131f] font-bold text-xs cursor-pointer">Confirm Crypto Payment</button>
+          </div>`;
+          if (w) renderQr('checkout-qr', w.address);
+          document.getElementById('co-submit-btn').onclick = () => {
+            const tx = document.getElementById('co-txid').value.trim();
+            onConfirm(w ? w.label : 'Crypto', tx);
+          };
+        }
+        window.selectModalWallet = function (id) { selectedWalletId = id; drawModal(); };
+        drawModal();
+      }
+
+      window.copyText = function (txt) {
+        navigator.clipboard?.writeText(txt);
+        toast('Wallet address copied!');
+      };
+      window.closeModal = function () {
+        document.getElementById('modal-root').classList.add('hidden');
+        document.getElementById('modal-root').innerHTML = '';
+      };
+
+      window.openListingCheckout = function (listingId) {
+        requireLogin(() => {
+          const l = state.listings.find((x) => x.id === listingId);
+          if (!l) return;
+          const unit = Math.max(MIN_UNIT_RATE, l.pricePerAccount);
+          openCryptoCheckoutModal({
+            title: 'Checkout: ' + l.title + ' (' + MIN_ORDER_QTY + ' Accounts)',
+            amount: unit * MIN_ORDER_QTY,
+            onConfirm: (method, txHash) => {
+              l.stock = Math.max(0, l.stock - MIN_ORDER_QTY);
+              state.metrics.accountsSold += MIN_ORDER_QTY;
+              state.orders.unshift({ id: 'ORD-' + Math.random().toString(36).slice(2, 7).toUpperCase(), title: l.title, qty: MIN_ORDER_QTY, total: unit * MIN_ORDER_QTY, method, txHash, buyer: currentUser.contact, status: 'Delivered', date: new Date().toISOString() });
+              saveState(); closeModal(); render(); toast('Order Delivered (' + MIN_ORDER_QTY + 'x Gmail)');
+            }
+          });
+        });
+      };
+
+      window.openPackageCheckout = function (pkgId) {
+        requireLogin(() => {
+          const p = state.packages.find((x) => x.id === pkgId);
+          if (!p) return;
+          openCryptoCheckoutModal({
+            title: 'Activate ' + p.name,
+            amount: p.price,
+            onConfirm: (method, txHash) => {
+              state.subscriptions.unshift({ id: 'PASS-' + Math.random().toString(36).slice(2, 7).toUpperCase(), packageName: p.name, pricePaid: p.price, method, txHash, buyer: currentUser.contact, status: 'Active', date: new Date().toISOString() });
+              saveState(); closeModal(); render(); toast(p.name + ' Activated!');
+            }
+          });
+        });
+      };
+
+      window.openCartModal = function () {
+        requireLogin(() => {
+          const total = cart.reduce((s, item) => {
+            const l = state.listings.find((x) => x.id === item.listingId);
+            return s + (l ? Math.max(MIN_UNIT_RATE, l.pricePerAccount) * item.quantity : 0);
+          }, 0);
+          openCryptoCheckoutModal({
+            title: 'Cart Crypto Checkout',
+            amount: total,
+            onConfirm: (method, txHash) => {
+              cart.forEach((item) => {
+                const l = state.listings.find((x) => x.id === item.listingId);
+                if (l) {
+                  l.stock = Math.max(0, l.stock - item.quantity);
+                  state.metrics.accountsSold += item.quantity;
+                  state.orders.unshift({ id: 'ORD-' + Math.random().toString(36).slice(2, 7).toUpperCase(), title: l.title, qty: item.quantity, total: Math.max(MIN_UNIT_RATE, l.pricePerAccount) * item.quantity, method, txHash, buyer: currentUser.contact, status: 'Delivered', date: new Date().toISOString() });
+                }
+              });
+              cart = [];
+              saveState(); closeModal(); render(); toast('Cart Order Delivered!');
+            }
+          });
+        });
+      };
+
+      function openDirectGmailModal() {
+        const root = document.getElementById('modal-root');
+        root.classList.remove('hidden');
+        root.innerHTML = `
+        <div class="w-full max-w-md bg-[#121c2b] border border-cyan-400/40 rounded-2xl p-6 space-y-4 shadow-2xl">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">Verify Google / Gmail Account</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+          </div>
+          <p class="text-xs text-slate-300">Enter your Gmail address to complete direct verification and enter the marketplace.</p>
+          <form onsubmit="confirmDirectGmailModal(event)" class="space-y-3">
+            <input id="dg-email" type="email" required placeholder="yourname@gmail.com" class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-[#172335] border border-[#2a3d56] text-white" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs cursor-pointer">Verify &amp; Enter Marketplace</button>
+          </form>
+        </div>`;
+      }
+      window.confirmDirectGmailModal = function (e) {
+        e.preventDefault();
+        const email = document.getElementById('dg-email').value.trim().toLowerCase();
+        if (!/^[a-z0-9._%+-]+@(gmail\.com|googlemail\.com)$/.test(email)) return toast('Enter a valid @gmail.com address.');
+        closeModal();
+        completeAuth({ name: email.split('@')[0], contact: email, method: 'gmail' });
+      };
+
+      function openAccountModal() {
+        const root = document.getElementById('modal-root');
+        root.classList.remove('hidden');
+        root.innerHTML = `
+        <div class="w-full max-w-xl bg-[#121c2b] border border-[#263852] rounded-2xl p-6 space-y-4 shadow-2xl">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">Account &amp; Orders</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+          </div>
+          <div class="bg-[#172335] border border-[#25364d] rounded-lg p-3 flex items-center justify-between text-xs">
+            <div><div class="font-bold text-white">${esc(currentUser.name)}</div><div class="text-cyan-300">${esc(currentUser.contact)} (${esc(currentUser.method)})</div></div>
+            <button type="button" onclick="closeModal();signOutUser()" class="px-3 py-1.5 rounded bg-rose-500/20 text-rose-200 font-semibold cursor-pointer">Sign Out</button>
+          </div>
+          <div class="text-xs font-bold text-slate-300 uppercase">Recent Orders (${state.orders.length})</div>
+          <div class="max-h-56 overflow-y-auto space-y-2 text-xs">
+            ${state.orders.length === 0 ? '<div class="text-slate-400">No orders yet.</div>' : state.orders.map((o) => `
+              <div class="bg-[#172335] border border-[#25364d] rounded p-2.5 flex justify-between">
+                <span>${esc(o.id)} &bull; ${o.qty}x ${esc(o.title)}</span>
+                <span class="text-emerald-400 font-bold">$${Number(o.total).toFixed(2)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }
+
+      window.submitSellOrder = function (e) {
+        e.preventDefault();
+        requireLogin(() => {
+          state.sellSubmissions.unshift({
+            id: 'SELL-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
+            country: document.getElementById('sell-country').value.trim(),
+            qty: Number(document.getElementById('sell-qty').value),
+            method: document.getElementById('sell-method').value,
+            address: document.getElementById('sell-addr').value.trim(),
+            seller: currentUser.contact,
+            date: new Date().toISOString()
+          });
+          saveState();
+          toast('Seller batch submitted for crypto payout!');
+          e.target.reset();
+        });
+      };
+
+      window.submitSupportTicket = function (e) {
+        e.preventDefault();
+        requireLogin(() => {
+          state.tickets.unshift({
+            id: 'TKT-' + Math.random().toString(36).slice(2, 7).toUpperCase(),
+            subject: document.getElementById('tkt-subject').value.trim(),
+            msg: document.getElementById('tkt-msg').value.trim(),
+            user: currentUser.contact,
+            date: new Date().toISOString()
+          });
+          saveState();
+          toast('Support ticket logged!');
+          e.target.reset();
+        });
+      };
+
+      // ================= ADMIN ACTIVATION & LIVE ADMIN PANEL =================
+      function openAdminActivationModal() {
+        const root = document.getElementById('modal-root');
+        root.classList.remove('hidden');
+        root.innerHTML = `
+        <div class="w-full max-w-sm bg-[#121c2b] border border-amber-400/50 rounded-2xl p-6 space-y-4 shadow-2xl">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-amber-300 uppercase">Admin Panel Activation</h3>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+          </div>
+          <p class="text-xs text-slate-300">Enter your secret activation code to unlock live controls.</p>
+          <form onsubmit="verifyAdminCode(event)" class="space-y-3">
+            <input id="admin-code-input" type="password" required placeholder="Activation Code" class="w-full rounded-lg px-3.5 py-2.5 text-sm bg-[#172335] border border-[#2a3d56] text-white" />
+            <button type="submit" class="w-full py-2.5 rounded-lg bg-[#eba01c] hover:bg-[#f5ad2b] text-[#0c131f] font-bold text-xs cursor-pointer">Activate Admin Panel</button>
+          </form>
+        </div>`;
+      }
+      window.verifyAdminCode = async function (e) {
+        e.preventDefault();
+        const code = document.getElementById('admin-code-input').value.trim();
+        const hash = await sha256Hex(code);
+        if (hash !== ADMIN_SHA256) return toast('Invalid activation code.');
+        adminUnlocked = true;
+        openAdminModal();
+      };
+
+      function openAdminModal() {
+        const root = document.getElementById('modal-root');
+        root.classList.remove('hidden');
+        const todayData = state.dailyTraffic[todayKey] || { visitors: [], pageViews: 0 };
+
+        root.innerHTML = `
+        <div class="w-full max-w-4xl bg-[#121c2b] border border-cyan-500/40 rounded-2xl p-6 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div class="flex items-center justify-between border-b border-[#223247] pb-3">
+            <div>
+              <h3 class="text-base font-extrabold text-white">GMAIL TRADE WORLD — LIVE ADMIN PANEL</h3>
+              <p class="text-xs text-slate-400">Daily Visitors Today: <strong class="text-cyan-300">${todayData.visitors.length}</strong> &bull; Page Views: <strong class="text-emerald-300">${todayData.pageViews}</strong> &bull; Live Browsing: <strong class="text-amber-300">1</strong></p>
+            </div>
+            <button type="button" onclick="closeModal()" class="text-slate-400 hover:text-white cursor-pointer">✕</button>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${['traffic', 'packages', 'wallets', 'site'].map((t) => `
+              <button type="button" onclick="setAdminTab('${t}')" class="px-3 py-1.5 rounded-md text-xs font-bold uppercase cursor-pointer ${adminTab === t ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50' : 'bg-[#172335] text-slate-300'}">${t}</button>
+            `).join('')}
+          </div>
+          <div class="text-xs space-y-4">
+            ${adminTab === 'traffic' ? `
+              <div class="grid grid-cols-3 gap-3">
+                <div class="bg-[#172335] p-4 rounded-xl"><div class="text-slate-400">Daily Visitors (${todayKey})</div><div class="text-2xl font-bold text-cyan-300">${todayData.visitors.length}</div></div>
+                <div class="bg-[#172335] p-4 rounded-xl"><div class="text-slate-400">Daily Page Views</div><div class="text-2xl font-bold text-emerald-300">${todayData.pageViews}</div></div>
+                <div class="bg-[#172335] p-4 rounded-xl"><div class="text-slate-400">Live Browsing Now</div><div class="text-2xl font-bold text-amber-300">1</div></div>
+              </div>` : ''}
+            ${adminTab === 'packages' ? state.packages.map((p, i) => `
+              <div class="bg-[#172335] p-3 rounded-xl flex items-center justify-between gap-3">
+                <span class="font-bold text-white">${esc(p.name)}</span>
+                <div class="flex items-center gap-2">
+                  <input id="adm-pkg-${i}" type="number" value="${p.price}" class="w-24 bg-[#0e1726] border border-[#2a3d56] rounded px-2 py-1 text-white" />
+                  <button type="button" onclick="saveAdminPkg(${i})" class="px-3 py-1 rounded bg-[#eba01c] text-[#0c131f] font-bold cursor-pointer">Update $</button>
+                </div>
+              </div>`).join('') : ''}
+            ${adminTab === 'wallets' ? state.wallets.map((w, i) => `
+              <div class="bg-[#172335] p-3 rounded-xl space-y-2">
+                <div class="font-bold text-cyan-300">${esc(w.label)}</div>
+                <div class="flex gap-2">
+                  <input id="adm-wal-${i}" type="text" value="${esc(w.address)}" class="flex-1 bg-[#0e1726] border border-[#2a3d56] rounded px-2.5 py-1.5 text-white font-mono-tabular" />
+                  <button type="button" onclick="saveAdminWallet(${i})" class="px-3 py-1.5 rounded bg-[#239ab6] text-[#08131d] font-bold cursor-pointer">Save Wallet</button>
+                </div>
+              </div>`).join('') : ''}
+            ${adminTab === 'site' ? `
+              <div class="space-y-3">
+                <label class="block text-slate-400">Hero Title</label>
+                <input id="adm-hero" type="text" value="${esc(state.siteSettings.heroTitle)}" class="w-full bg-[#172335] border border-[#2a3d56] rounded px-3 py-2 text-white" />
+                <label class="block text-slate-400">Telegram Handle</label>
+                <input id="adm-tg" type="text" value="${esc(state.siteSettings.telegramHandle)}" class="w-full bg-[#172335] border border-[#2a3d56] rounded px-3 py-2 text-white" />
+                <button type="button" onclick="saveAdminSite()" class="px-4 py-2 rounded bg-[#eba01c] text-[#0c131f] font-bold cursor-pointer">Save Site Settings</button>
+              </div>` : ''}
+          </div>
+        </div>`;
+      }
+      window.setAdminTab = function (t) { adminTab = t; openAdminModal(); };
+      window.saveAdminPkg = function (i) {
+        state.packages[i].price = Number(document.getElementById('adm-pkg-' + i).value) || state.packages[i].price;
+        saveState(); render(); openAdminModal(); toast('Package updated live!');
+      };
+      window.saveAdminWallet = function (i) {
+        state.wallets[i].address = document.getElementById('adm-wal-' + i).value.trim() || state.wallets[i].address;
+        saveState(); openAdminModal(); toast('Crypto wallet updated live!');
+      };
+      window.saveAdminSite = function () {
+        state.siteSettings.heroTitle = document.getElementById('adm-hero').value.trim() || state.siteSettings.heroTitle;
+        state.siteSettings.telegramHandle = document.getElementById('adm-tg').value.trim() || state.siteSettings.telegramHandle;
+        saveState(); render(); openAdminModal(); toast('Site settings saved!');
+      };
+
+      function render() {
+        renderHeader();
+        document.getElementById('app-root').innerHTML = renderHomeAndPages();
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

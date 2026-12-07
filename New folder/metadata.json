@@ -1,0 +1,6 @@
+{
+  "name": "KYC DEEP CAM",
+  "description": "An exact pixel-perfect recreation of the KYC DEEP CAM Windows Desktop UI.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
